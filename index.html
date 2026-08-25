@@ -1,0 +1,1818 @@
+已在原代码基础上添加“动态激光/樱花”特效与原创署名，所有原有功能保持不变，仅增强外观。请直接复制以下完整代码使用。
+
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南工科创竞赛导航站</title>
+<style>
+/* ========== 基础重置与全局变量 ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0B1220;
+  --card: #1E293B;
+  --text: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --accent: #38BDF8;
+  --active: #34D399;
+  --warning: #F59E0B;
+  --ended: #64748B;
+  --border: rgba(56, 189, 248, 0.15);
+  --nav-bg: rgba(11, 18, 32, 0.88);
+  --hero-bg: linear-gradient(135deg, #0B1220 0%, #0F1B2D 50%, #132A3E 100%);
+  --grid-line: rgba(56, 189, 248, 0.07);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --mark-bg: rgba(239, 68, 68, 0.35);
+  --mark-color: #FCA5A5;
+  --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+body.light {
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #0F172A;
+  --text-secondary: #475569;
+  --accent: #0284C7;
+  --active: #059669;
+  --warning: #D97706;
+  --ended: #94A3B8;
+  --border: rgba(2, 132, 199, 0.2);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --hero-bg: linear-gradient(135deg, #F8FAFC 0%, #E0F2FE 50%, #BAE6FD 100%);
+  --grid-line: rgba(2, 132, 199, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --mark-bg: rgba(239, 68, 68, 0.15);
+  --mark-color: #B91C1C;
+  --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ========== 顶部导航栏 ========== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+}
+
+.nav-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-links a {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--text);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+/* 汉堡按钮默认隐藏 */
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 1.3rem;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========== 首屏区 ========== */
+.hero {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 20px 60px;
+  background: var(--hero-bg);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s ease;
+}
+
+/* 纯 CSS 网格纹理 */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 动态特效画布：置于内容下方，不拦截点击 */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 原创署名：低调显示 */
+.hero-credit {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  font-size: 0.75rem;
+  color: rgba(248, 250, 252, 0.4);
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+body.light .hero-credit {
+  color: rgba(15, 23, 42, 0.35);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+.hero-btn {
+  background: var(--accent);
+  color: #0B1220;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+}
+
+/* ========== 数据看板 ========== */
+.stats {
+  padding: 60px 20px 20px;
+}
+
+.stats-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
+/* ========== 即将截止横条 ========== */
+.upcoming {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.upcoming-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+}
+
+.upcoming-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.upcoming-track::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.upcoming-item {
+  flex: 0 0 280px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  scroll-snap-align: start;
+  box-shadow: var(--shadow-light);
+  transition: border-color 0.2s;
+}
+
+.upcoming-item:hover {
+  border-color: var(--accent);
+}
+
+.upcoming-name {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.upcoming-date {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.upcoming-days {
+  color: var(--warning);
+  font-weight: 600;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.upcoming-empty {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  padding: 20px 0;
+}
+
+/* ========== 列表区与筛选区 ========== */
+.list-section {
+  scroll-margin-top: 70px;
+  padding-bottom: 60px;
+}
+
+.filter-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 900;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  transition: background 0.3s ease;
+}
+
+.filter-bar select,
+.filter-bar input[type="text"] {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  outline: none;
+  font-size: 0.9rem;
+  min-width: 120px;
+}
+
+.filter-bar select:focus,
+.filter-bar input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+}
+
+.favorite-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.favorite-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.result-info {
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* ========== 竞赛卡片网格 ========== */
+.cards-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* 卡片淡入动画 */
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  animation: cardFadeIn 0.4s ease forwards;
+  transition: border-color 0.2s;
+}
+
+/* 注意：动画结束后悬停上浮，使用 !important 防止动画 forwards 覆盖 */
+.card:hover {
+  transform: translateY(-4px) !important;
+  border-color: var(--accent);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.card-alias {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+
+/* 收藏按钮 */
+.fav-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1;
+  padding: 4px;
+  transition: color 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+
+.fav-btn:hover {
+  color: #FBBF24;
+  transform: scale(1.1);
+}
+
+.fav-btn.active {
+  color: #FBBF24;
+}
+
+/* 标签与状态徽章 */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.tag-level-national {
+  background: rgba(248, 113, 113, 0.2);
+  color: #FCA5A5;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.tag-level-province {
+  background: rgba(96, 165, 250, 0.2);
+  color: #93C5FD;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+}
+
+.tag-level-school {
+  background: rgba(148, 163, 184, 0.2);
+  color: #CBD5E1;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.tag-category {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.status-active {
+  background: rgba(52, 211, 153, 0.2);
+  color: var(--active);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.status-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--warning);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.status-ended {
+  background: rgba(100, 116, 139, 0.2);
+  color: var(--ended);
+  border: 1px solid rgba(100, 116, 139, 0.4);
+}
+
+.status-pending {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* 关键词高亮 */
+mark.highlight {
+  background: var(--mark-bg);
+  color: var(--mark-color);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* 卡片元信息 */
+.card-meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-label {
+  font-weight: 500;
+}
+
+.detail-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #0B1220;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.detail-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-graphic {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  position: relative;
+  border: 3px dashed var(--border);
+  border-radius: 50%;
+}
+
+.empty-graphic::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--accent);
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+/* ========== 关于本站 ========== */
+.about {
+  max-width: 800px;
+  margin: 60px auto;
+  padding: 0 20px;
+  scroll-margin-top: 70px;
+}
+
+.about h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.about p {
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+/* ========== 页脚 ========== */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  background: var(--bg);
+}
+
+footer p {
+  margin-bottom: 4px;
+}
+
+/* ========== 回到顶部按钮 ========== */
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0B1220;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1500;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.back-to-top.show {
+  display: flex;
+}
+
+.back-to-top:hover {
+  transform: translateY(-3px);
+}
+
+/* ========== 详情弹层 ========== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+}
+
+.modal.active {
+  display: block;
+}
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  position: relative;
+  background: var(--card);
+  color: var(--text);
+  max-width: 800px;
+  width: 100%;
+  margin: 40px auto;
+  border-radius: 12px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+.modal-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-right: 40px;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.info-section {
+  margin-top: 16px;
+}
+
+.info-section h3 {
+  color: var(--accent);
+  font-size: 1rem;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+}
+
+.info-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.info-label {
+  min-width: 80px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.info-value {
+  flex: 1;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.modal-links {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-block;
+  padding: 8px 18px;
+  background: var(--accent);
+  color: #0B1220;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-size: 0.9rem;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+/* ========== 响应式：移动端 375px 可用 ========== */
+@media (max-width: 768px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    z-index: 999;
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+  .hero {
+    min-height: 70vh;
+    padding-top: 100px;
+  }
+
+  .stats-container {
+    grid-template-columns: 1fr;
+  }
+
+  .filter-bar {
+    top: 60px;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filter-bar select,
+  .filter-bar input[type="text"] {
+    width: 100%;
+  }
+
+  .search-box {
+    width: 100%;
+    flex: none;
+  }
+
+  .favorite-toggle {
+    justify-content: flex-start;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .modal-content {
+    margin: 0;
+    max-height: 100vh;
+    height: 100%;
+    border-radius: 0;
+    width: 100%;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ==================== 顶部导航栏 ==================== -->
+<header class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">南工科创竞赛导航</div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#hero" data-scroll>首页</a>
+      <a href="#competition-list" data-scroll>全部竞赛</a>
+      <a href="#about" data-scroll>关于本站</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ==================== 首屏区 ==================== -->
+<section class="hero" id="hero">
+  <!-- 动态特效画布 -->
+  <canvas class="hero-canvas" id="heroEffectCanvas"></canvas>
+  <!-- 原创署名 -->
+  <div class="hero-credit">dingyinpeng原创</div>
+  <div class="hero-content">
+    <h1>南工科创竞赛，一站导航</h1>
+    <p class="hero-subtitle">数据源自学生处等学校官方渠道，信息以学校官网为准</p>
+    <button class="hero-btn" id="heroCta">查看正在报名的竞赛</button>
+  </div>
+</section>
+
+<!-- ==================== 数据看板 ==================== -->
+<section class="stats" id="stats">
+  <div class="stats-container">
+    <div class="stat-card">
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">收录竞赛总数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">正在报名数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">国家级赛事数</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 即将截止横条 ==================== -->
+<section class="upcoming">
+  <h2 class="section-title">即将截止</h2>
+  <div class="upcoming-track" id="upcomingTrack"></div>
+</section>
+
+<!-- ==================== 竞赛列表区 ==================== -->
+<section class="list-section" id="competition-list">
+  <!-- 筛选区（滚动时吸顶） -->
+  <div class="filter-bar" id="filterBar">
+    <select id="levelFilter" aria-label="级别筛选">
+      <option value="全部">全部级别</option>
+      <option value="国赛">国赛</option>
+      <option value="省赛">省赛</option>
+      <option value="校赛">校赛</option>
+    </select>
+
+    <select id="categoryFilter" aria-label="类别筛选">
+      <option value="全部">全部类别</option>
+      <!-- 类别选项由 JS 自动去重生成 -->
+    </select>
+
+    <select id="statusFilter" aria-label="状态筛选">
+      <option value="全部">全部状态</option>
+      <option value="报名中">报名中</option>
+      <option value="即将截止">即将截止（7天内）</option>
+      <option value="未开始">未开始</option>
+      <option value="已结束">已结束</option>
+    </select>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="搜索竞赛名称或简称…" aria-label="搜索竞赛">
+
+    <label class="favorite-toggle">
+      <input type="checkbox" id="favOnly"> 只看收藏
+    </label>
+
+    <select id="sortSelect" aria-label="排序方式">
+      <option value="default">报名中优先、截止日期升序</option>
+      <option value="name">按名称排序</option>
+    </select>
+  </div>
+
+  <div class="result-info" id="resultInfo">共找到 0 个竞赛</div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <!-- 空状态插画与文案 -->
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-graphic"></div>
+    <p>没找到相关竞赛，换个筛选条件试试</p>
+  </div>
+</section>
+
+<!-- ==================== 关于本站 ==================== -->
+<section class="about" id="about">
+  <h2>关于本站</h2>
+  < 我是南阳理工学院 2026 级新生丁银鹏。入学前找竞赛信息时发现，学校的竞赛通知散落在
+学生处、团委、招就处和各个学院的网站里，新生很难一次看全。所以我做了这个导
+航站：把官方渠道的竞赛信息整理到一起，按级别、类别、报名状态筛选。所有信息
+均来自学校公开发布的通知，如果大家发现遗漏或错误，欢迎告诉我。微信号:ding888dyp >
+  <p>建站初衷：为南工学子提供一站式科创竞赛信息导航，帮助大家快速找到适合自己的竞赛，减少信息差，提升备赛效率。</p>
+  <p>数据来源：学生处、教务处、团委等学校官方渠道公开发布的通知。</p>
+  <p>本站信息更新日期：2026年8月24日</p>
+</section>
+
+<!-- ==================== 页脚 ==================== -->
+<footer>
+  <p>信息源自学校公开发布的通知，请以学校官网最新通知为准</p>
+  <p>© 2026 南工科创竞赛导航站</p>
+</footer>
+
+<!-- ==================== 回到顶部按钮 ==================== -->
+<button class="back-to-top" id="backToTop" aria-label="回到顶部">↑</button>
+
+<!-- ==================== 详情弹层 ==================== -->
+<div class="modal" id="modal">
+  <div class="modal-overlay" id="modalOverlay"></div>
+  <div class="modal-content" id="modalContent">
+    <!-- 弹层内容由 JS 动态填充 -->
+  </div>
+</div>
+
+<!-- 引入数据文件（用户已有，不需要我们写） -->
+<script src="data.js"></script>
+
+<!-- ==================== 全部 JS 逻辑 ==================== -->
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 获取数据 ---------- */
+  // 兼容 data.js 未加载或格式异常的情况
+  var COMPETITIONS = window.COMPETITIONS || [];
+  if (!Array.isArray(COMPETITIONS)) {
+    COMPETITIONS = [];
+  }
+
+  /* ---------- 状态与常量 ---------- */
+  var state = {
+    level: '全部',
+    category: '全部',
+    status: '全部',
+    keyword: '',
+    favOnly: false,
+    sort: 'default'
+  };
+
+  var FAV_KEY = 'nyist_comp_favorites_v1';
+  var THEME_KEY = 'nyist_theme';
+
+  /* ---------- 首屏动态特效相关变量 ---------- */
+  var heroCanvas = document.getElementById('heroEffectCanvas');
+  var heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
+  var heroEffectAnimId = null;
+  var laserLines = [];
+  var petals = [];
+
+  /* ---------- 工具函数 ---------- */
+  // 安全获取字段，空值或 undefined 返回兜底文案
+  function getField(item, field, fallback) {
+    if (fallback === undefined) fallback = '未填写';
+    if (item && item[field] && String(item[field]).trim()) {
+      return String(item[field]).trim();
+    }
+    return fallback;
+  }
+
+  // 安全获取 URL，空值返回空字符串
+  function getUrl(item, field) {
+    if (item && item[field] && String(item[field]).trim()) {
+      return String(item[field]).trim();
+    }
+    return '';
+  }
+
+  // HTML 转义，防止 XSS
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // 属性值转义，用于 data-name 等
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  // 关键词高亮（大小写不敏感，安全转义后匹配）
+  function highlight(text, keyword) {
+    var safeText = escapeHtml(text);
+    if (!keyword) return safeText;
+    var safeKeyword = escapeHtml(keyword);
+    if (!safeKeyword) return safeText;
+    var lowerText = safeText.toLowerCase();
+    var lowerKeyword = safeKeyword.toLowerCase();
+    var result = '';
+    var lastIndex = 0;
+    var index = lowerText.indexOf(lowerKeyword, lastIndex);
+    while (index !== -1 && lowerKeyword) {
+      result += safeText.slice(lastIndex, index);
+      result += '<mark class="highlight">' + safeText.slice(index, index + safeKeyword.length) + '</mark>';
+      lastIndex = index + safeKeyword.length;
+      index = lowerText.indexOf(lowerKeyword, lastIndex);
+    }
+    result += safeText.slice(lastIndex);
+    return result;
+  }
+
+  /* ---------- 日期与状态计算 ---------- */
+  function parseDate(str) {
+    if (!str) return null;
+    var d = new Date(str + 'T00:00:00');
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function todayStart() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  // 计算距离截止日期的天数；返回 null 表示日期无效或为空
+  function diffDays(dateStr) {
+    var d = parseDate(dateStr);
+    if (!d) return null;
+    return Math.ceil((d - todayStart()) / 86400000);
+  }
+
+  // 核心状态判定
+  function getStatus(item) {
+    var deadline = getField(item, 'deadline', '');
+    if (!deadline || deadline === '未填写') return '待定';
+    var diff = diffDays(deadline);
+    if (diff === null) return '待定';
+    if (diff < 0) return '已结束';
+    if (diff <= 7) return '即将截止';
+    return '报名中';
+  }
+
+  // 剩余天数，用于即将截止显示
+  function getRemainingDays(item) {
+    return diffDays(getField(item, 'deadline', ''));
+  }
+
+  /* ---------- 收藏相关 ---------- */
+  function getFavs() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(FAV_KEY));
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveFavs(arr) {
+    localStorage.setItem(FAV_KEY, JSON.stringify(arr));
+  }
+
+  function isFav(name) {
+    return getFavs().indexOf(name) !== -1;
+  }
+
+  function toggleFav(name) {
+    var favs = getFavs();
+    var idx = favs.indexOf(name);
+    if (idx >= 0) {
+      favs.splice(idx, 1);
+    } else {
+      favs.push(name);
+    }
+    saveFavs(favs);
+    renderList();
+  }
+
+  /* ---------- 排序比较函数 ---------- */
+  // 默认：报名中优先、截止日期升序，空日期最后
+  function compareDeadline(a, b) {
+    var da = parseDate(getField(a, 'deadline', ''));
+    var db = parseDate(getField(b, 'deadline', ''));
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    if (!da && !db) return 0;
+    return da - db;
+  }
+
+  function defaultCompare(a, b) {
+    var rank = { '报名中': 0, '即将截止': 1, '待定': 2, '已结束': 3 };
+    var ra = rank[getStatus(a)] !== undefined ? rank[getStatus(a)] : 2;
+    var rb = rank[getStatus(b)] !== undefined ? rank[getStatus(b)] : 2;
+    if (ra !== rb) return ra - rb;
+    return compareDeadline(a, b);
+  }
+
+  /* ---------- 渲染统计看板 ---------- */
+  function initStats() {
+    var total = COMPETITIONS.length;
+    var activeCount = COMPETITIONS.filter(function (c) {
+      var s = getStatus(c);
+      return s === '报名中' || s === '即将截止';
+    }).length;
+    var nationalCount = COMPETITIONS.filter(function (c) {
+      return getField(c, 'level') === '国赛';
+    }).length;
+
+    var nums = document.querySelectorAll('.stat-number');
+    nums.forEach(function (el, i) {
+      var target = i === 0 ? total : (i === 1 ? activeCount : nationalCount);
+      el.setAttribute('data-target', target);
+    });
+
+    var statsSection = document.getElementById('stats');
+    var animated = false;
+
+    function animateNumber(el, target) {
+      var duration = 1200; // 约 1.2 秒
+      var startTime = performance.now();
+      function update(now) {
+        var progress = Math.min((now - startTime) / duration, 1);
+        var value = Math.floor(progress * target);
+        el.textContent = value;
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !animated) {
+          animated = true;
+          nums.forEach(function (el) {
+            animateNumber(el, parseInt(el.getAttribute('data-target'), 10));
+          });
+          observer.disconnect();
+        }
+      }, { threshold: 0.3 });
+      observer.observe(statsSection);
+    } else {
+      // 不支持 IntersectionObserver 的极旧浏览器直接显示最终值
+      nums.forEach(function (el) {
+        el.textContent = el.getAttribute('data-target');
+      });
+    }
+  }
+
+  /* ---------- 渲染即将截止横条 ---------- */
+  function renderUpcoming() {
+    var track = document.getElementById('upcomingTrack');
+    // 取 deadline 有效且未过期（含今天）的前 3 条
+    var upcoming = COMPETITIONS.filter(function (c) {
+      var deadline = getField(c, 'deadline', '');
+      var diff = diffDays(deadline);
+      return diff !== null && diff >= 0;
+    }).sort(function (a, b) {
+      return diffDays(getField(a, 'deadline', '')) - diffDays(getField(b, 'deadline', ''));
+    }).slice(0, 3);
+
+    if (upcoming.length === 0) {
+      track.innerHTML = '<div class="upcoming-empty">暂无即将截止的竞赛</div>';
+      return;
+    }
+
+    track.innerHTML = upcoming.map(function (item) {
+      var name = getField(item, 'name');
+      var deadline = getField(item, 'deadline', '');
+      var days = diffDays(deadline);
+      return '<div class="upcoming-item">' +
+        '<div class="upcoming-name">' + escapeHtml(name) + '</div>' +
+        '<div class="upcoming-date">截止日期：' + escapeHtml(deadline) + '</div>' +
+        '<div class="upcoming-days">剩余 ' + days + ' 天</div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- 渲染列表卡片 ---------- */
+  function renderList() {
+    var keyword = state.keyword.toLowerCase().trim();
+
+    // 根据筛选条件过滤
+    var filtered = COMPETITIONS.filter(function (item) {
+      var level = getField(item, 'level');
+      var category = getField(item, 'category', '未填写');
+      var status = getStatus(item);
+
+      if (state.level !== '全部' && level !== state.level) return false;
+      if (state.category !== '全部' && category !== state.category) return false;
+      if (state.status !== '全部') {
+        // “未开始”在当前数据结构下无法判定，因此选择该状态时结果为空，后续可扩展
+        if (state.status === '未开始') return false;
+        if (status !== state.status) return false;
+      }
+
+      if (state.favOnly && !isFav(getField(item, 'name'))) return false;
+
+      if (keyword) {
+        var name = getField(item, 'name').toLowerCase();
+        var alias = getField(item, 'alias', '').toLowerCase();
+        if (name.indexOf(keyword) === -1 && alias.indexOf(keyword) === -1) return false;
+      }
+
+      return true;
+    });
+
+    // 排序
+    if (state.sort === 'name') {
+      filtered.sort(function (a, b) {
+        return getField(a, 'name').localeCompare(getField(b, 'name'), 'zh-Hans-CN');
+      });
+    } else {
+      filtered.sort(defaultCompare);
+    }
+
+    var grid = document.getElementById('cardsGrid');
+    var emptyState = document.getElementById('emptyState');
+    var resultInfo = document.getElementById('resultInfo');
+
+    resultInfo.textContent = '共找到 ' + filtered.length + ' 个竞赛';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    // 生成卡片 HTML，每张卡片延迟 50ms 错开淡入
+    grid.innerHTML = filtered.map(function (item, index) {
+      return createCardHTML(item, index, keyword);
+    }).join('');
+  }
+
+  function createCardHTML(item, index, keyword) {
+    var name = getField(item, 'name');
+    var alias = getField(item, 'alias', '');
+    var level = getField(item, 'level');
+    var category = getField(item, 'category', '未填写');
+    var status = getStatus(item);
+    var deadline = getField(item, 'deadline', '');
+    var dept = getField(item, 'schoolDept');
+    var remaining = getRemainingDays(item);
+
+    // 级别标签 class
+    var levelClass = 'tag-level-school';
+    if (level === '国赛') levelClass = 'tag-level-national';
+    else if (level === '省赛') levelClass = 'tag-level-province';
+
+    // 状态徽章 class 与文字
+    var statusClass = 'status-pending';
+    var statusText = '时间待定';
+    if (status === '报名中') {
+      statusClass = 'status-active';
+      statusText = '报名中';
+    } else if (status === '即将截止') {
+      statusClass = 'status-warning';
+      statusText = remaining !== null ? '即将截止·剩余' + remaining + '天' : '即将截止';
+    } else if (status === '已结束') {
+      statusClass = 'status-ended';
+      statusText = '已结束';
+    }
+
+    var favActive = isFav(name) ? 'active' : '';
+    var favIcon = isFav(name) ? '★' : '☆';
+
+    // 别名部分（如果有）
+    var aliasHtml = alias ? '<div class="card-alias">简称：' + highlight(alias, keyword) + '</div>' : '';
+
+    return '<div class="card" style="animation-delay:' + (index * 50) + 'ms">' +
+      '<div class="card-header">' +
+        '<h3 class="card-name">' + highlight(name, keyword) + '</h3>' +
+        '<button class="fav-btn ' + favActive + '" data-name="' + escapeAttr(name) + '" aria-label="收藏">' + favIcon + '</button>' +
+      '</div>' +
+      aliasHtml +
+      '<div class="card-tags">' +
+        '<span class="tag ' + levelClass + '">' + escapeHtml(level) + '</span>' +
+        '<span class="tag tag-category">' + escapeHtml(category) + '</span>' +
+        '<span class="status-badge ' + statusClass + '">' + escapeHtml(statusText) + '</span>' +
+      '</div>' +
+      '<div class="card-meta">' +
+        '<div><span class="meta-label">截止日期：</span>' + (deadline ? escapeHtml(deadline) : '时间待定') + '</div>' +
+        '<div><span class="meta-label">校内组织：</span>' + escapeHtml(dept) + '</div>' +
+      '</div>' +
+      '<button class="detail-btn" data-name="' + escapeAttr(name) + '">查看详情</button>' +
+    '</div>';
+  }
+
+  /* ---------- 详情弹层 ---------- */
+  function openModal(name) {
+    var item = null;
+    for (var i = 0; i < COMPETITIONS.length; i++) {
+      if (getField(COMPETITIONS[i], 'name') === name) {
+        item = COMPETITIONS[i];
+        break;
+      }
+    }
+    if (!item) return;
+
+    var organizer = getField(item, 'organizer');
+    var schoolDept = getField(item, 'schoolDept');
+    var target = getField(item, 'target');
+    var teamSize = getField(item, 'teamSize');
+    var deadline = getField(item, 'deadline', '');
+    var history = getField(item, 'nyistHistory', '');
+    var website = getUrl(item, 'website');
+    var schoolNotice = getUrl(item, 'schoolNotice');
+
+    var html = '<button class="modal-close" id="modalCloseBtn" aria-label="关闭">×</button>';
+    html += '<h2 class="modal-title">' + escapeHtml(getField(item, 'name')) + '</h2>';
+
+    html += '<div class="info-section"><h3>基本信息</h3>';
+    html += '<div class="info-row"><span class="info-label">主办单位</span><span class="info-value">' + escapeHtml(organizer) + '</span></div>';
+    html += '<div class="info-row"><span class="info-label">校内组织</span><span class="info-value">' + escapeHtml(schoolDept) + '</span></div>';
+    html += '<div class="info-row"><span class="info-label">参赛对象</span><span class="info-value">' + escapeHtml(target) + '</span></div>';
+    html += '<div class="info-row"><span class="info-label">组队要求</span><span class="info-value">' + escapeHtml(teamSize) + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="info-section"><h3>时间节点</h3>';
+    html += '<div class="info-row"><span class="info-label">报名截止</span><span class="info-value">' + (deadline ? escapeHtml(deadline) : '时间待定') + '</span></div>';
+    html += '</div>';
+
+    // 南工往届成绩为空则不显示该区块
+    if (history && history !== '未填写') {
+      html += '<div class="info-section"><h3>南工往届成绩</h3><p>' + escapeHtml(history) + '</p></div>';
+    }
+
+    // 相关链接，链接为空则隐藏对应按钮
+    if (website || schoolNotice) {
+      html += '<div class="modal-links">';
+      if (website) {
+        html += '<a href="' + escapeAttr(website) + '" target="_blank" rel="noopener noreferrer" class="btn">竞赛官网</a>';
+      }
+      if (schoolNotice) {
+        html += '<a href="' + escapeAttr(schoolNotice) + '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">学校通知</a>';
+      }
+      html += '</div>';
+    }
+
+    var modal = document.getElementById('modal');
+    var modalContent = document.getElementById('modalContent');
+    modalContent.innerHTML = html;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    // 关闭按钮
+    var closeBtn = document.getElementById('modalCloseBtn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+    }
+  }
+
+  function closeModal() {
+    var modal = document.getElementById('modal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- 主题切换 ---------- */
+  function setTheme(theme) {
+    var themeToggle = document.getElementById('themeToggle');
+    if (theme === 'light') {
+      document.body.classList.add('light');
+      themeToggle.textContent = '☀️';
+      localStorage.setItem(THEME_KEY, 'light');
+    } else {
+      document.body.classList.remove('light');
+      themeToggle.textContent = '🌙';
+      localStorage.setItem(THEME_KEY, 'dark');
+    }
+    // 更新首屏特效
+    startHeroEffect(theme);
+  }
+
+  function initTheme() {
+    var saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light') {
+      setTheme('light');
+    } else {
+      setTheme('dark');
+    }
+  }
+
+  /* ---------- 首屏动态特效实现 ---------- */
+  function resizeHeroCanvas() {
+    var hero = document.querySelector('.hero');
+    if (hero && heroCanvas) {
+      heroCanvas.width = hero.clientWidth;
+      heroCanvas.height = hero.clientHeight;
+    }
+  }
+
+  function initHeroParticles(theme) {
+    laserLines = [];
+    petals = [];
+    if (!heroCanvas) return;
+    var w = heroCanvas.width || 0;
+    var h = heroCanvas.height || 0;
+
+    if (theme === 'dark') {
+      // 激光线条
+      for (var i = 0; i < 5; i++) {
+        laserLines.push({
+          x: Math.random() * w - 200,
+          y: Math.random() * h,
+          speed: 1 + Math.random() * 2,
+          length: 120 + Math.random() * 180,
+          alpha: 0.18 + Math.random() * 0.35
+        });
+      }
+    } else {
+      // 樱花花瓣
+      for (var j = 0; j < 18; j++) {
+        petals.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: 6 + Math.random() * 8,
+          speedY: 0.5 + Math.random() * 1.2,
+          speedX: -0.3 + Math.random() * 0.6,
+          rotation: Math.random() * Math.PI,
+          rotSpeed: 0.005 + Math.random() * 0.02,
+          alpha: 0.4 + Math.random() * 0.4
+        });
+      }
+    }
+  }
+
+  function darkLaserLoop() {
+    if (!heroCtx || !heroCanvas) return;
+    var w = heroCanvas.width;
+    var h = heroCanvas.height;
+    heroCtx.clearRect(0, 0, w, h);
+
+    for (var i = 0; i < laserLines.length; i++) {
+      var l = laserLines[i];
+      l.x += l.speed;
+      if (l.x > w + 100) {
+        l.x = -l.length - 100;
+        l.y = Math.random() * h;
+      }
+
+      var grad = heroCtx.createLinearGradient(l.x, l.y, l.x + l.length, l.y);
+      grad.addColorStop(0, 'rgba(56,189,248,0)');
+      grad.addColorStop(0.5, 'rgba(56,189,248,' + l.alpha + ')');
+      grad.addColorStop(1, 'rgba(56,189,248,0)');
+
+      heroCtx.strokeStyle = grad;
+      heroCtx.lineWidth = 2;
+      heroCtx.shadowColor = 'rgba(56,189,248,0.6)';
+      heroCtx.shadowBlur = 8;
+      heroCtx.beginPath();
+      heroCtx.moveTo(l.x, l.y);
+      heroCtx.lineTo(l.x + l.length, l.y);
+      heroCtx.stroke();
+    }
+
+    heroEffectAnimId = requestAnimationFrame(darkLaserLoop);
+  }
+
+  function lightPetalLoop() {
+    if (!heroCtx || !heroCanvas) return;
+    var w = heroCanvas.width;
+    var h = heroCanvas.height;
+    heroCtx.clearRect(0, 0, w, h);
+
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.y += p.speedY;
+      p.x += p.speedX;
+      p.rotation += p.rotSpeed;
+
+      if (p.y > h + 20) {
+        p.y = -20;
+        p.x = Math.random() * w;
+      }
+      if (p.x < -20) p.x = w + 20;
+      if (p.x > w + 20) p.x = -20;
+
+      heroCtx.save();
+      heroCtx.translate(p.x, p.y);
+      heroCtx.rotate(p.rotation);
+      heroCtx.scale(1, 0.6);
+      heroCtx.fillStyle = 'rgba(255,183,197,' + p.alpha + ')';
+      heroCtx.beginPath();
+      heroCtx.ellipse(0, 0, p.size / 2, p.size / 2, 0, 0, Math.PI * 2);
+      heroCtx.fill();
+      heroCtx.restore();
+    }
+
+    heroEffectAnimId = requestAnimationFrame(lightPetalLoop);
+  }
+
+  function startHeroEffect(theme) {
+    if (!heroCtx) return;
+    if (heroEffectAnimId) cancelAnimationFrame(heroEffectAnimId);
+
+    resizeHeroCanvas();
+    initHeroParticles(theme);
+
+    if (theme === 'light') {
+      heroEffectAnimId = requestAnimationFrame(lightPetalLoop);
+    } else {
+      heroEffectAnimId = requestAnimationFrame(darkLaserLoop);
+    }
+  }
+
+  // 窗口尺寸改变时重新适配特效
+  window.addEventListener('resize', function () {
+    var currentTheme = document.body.classList.contains('light') ? 'light' : 'dark';
+    startHeroEffect(currentTheme);
+  });
+
+  /* ---------- 生成类别下拉选项（自动去重） ---------- */
+  function initCategoryFilter() {
+    var categories = COMPETITIONS.map(function (c) {
+      return getField(c, 'category', '未填写');
+    });
+    // 去重
+    var unique = [];
+    categories.forEach(function (c) {
+      if (unique.indexOf(c) === -1) unique.push(c);
+    });
+    // 保持原始顺序，也可排序
+    unique.sort(function (a, b) {
+      return a.localeCompare(b, 'zh-Hans-CN');
+    });
+
+    var sel = document.getElementById('categoryFilter');
+    unique.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  }
+
+  /* ---------- 绑定筛选事件 ---------- */
+  function bindFilterEvents() {
+    document.getElementById('levelFilter').addEventListener('change', function () {
+      state.level = this.value;
+      renderList();
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', function () {
+      state.category = this.value;
+      renderList();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', function () {
+      state.status = this.value;
+      renderList();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', function () {
+      state.keyword = this.value;
+      renderList();
+    });
+
+    document.getElementById('favOnly').addEventListener('change', function () {
+      state.favOnly = this.checked;
+      renderList();
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', function () {
+      state.sort = this.value;
+      renderList();
+    });
+  }
+
+  /* ---------- 事件委托：收藏与详情按钮 ---------- */
+  function bindCardEvents() {
+    var grid = document.getElementById('cardsGrid');
+    grid.addEventListener('click', function (e) {
+      var favBtn = e.target.closest('.fav-btn');
+      if (favBtn) {
+        e.preventDefault();
+        var name = favBtn.getAttribute('data-name');
+        toggleFav(name);
+        return;
+      }
+
+      var detailBtn = e.target.closest('.detail-btn');
+      if (detailBtn) {
+        var detailName = detailBtn.getAttribute('data-name');
+        openModal(detailName);
+      }
+    });
+  }
+
+  /* ---------- 首屏 CTA 按钮 ---------- */
+  function bindHeroCta() {
+    document.getElementById('heroCta').addEventListener('click', function () {
+      state.status = '报名中';
+      document.getElementById('statusFilter').value = '报名中';
+      renderList();
+      document.getElementById('competition-list').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- 导航汉堡菜单 ---------- */
+  function bindNavToggle() {
+    var navToggle = document.getElementById('navToggle');
+    var navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', function () {
+      navLinks.classList.toggle('active');
+    });
+
+    // 点击导航链接后关闭移动端菜单
+    var links = navLinks.querySelectorAll('a');
+    links.forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('active');
+      });
+    });
+  }
+
+  /* ---------- 回到顶部按钮 ---------- */
+  function bindBackToTop() {
+    var backBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 300) {
+        backBtn.classList.add('show');
+      } else {
+        backBtn.classList.remove('show');
+      }
+    });
+    backBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- 详情弹层遮罩与 ESC 关闭 ---------- */
+  function bindModalEvents() {
+    var overlay = document.getElementById('modalOverlay');
+    overlay.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+  }
+
+  /* ---------- 初始化所有功能 ---------- */
+  function init() {
+    // 主题初始化（会触发首屏特效）
+    initTheme();
+
+    // 生成类别下拉
+    initCategoryFilter();
+
+    // 渲染各区域
+    initStats();
+    renderUpcoming();
+    renderList();
+
+    // 绑定事件
+    bindFilterEvents();
+    bindCardEvents();
+    bindHeroCta();
+    bindNavToggle();
+    bindBackToTop();
+    bindModalEvents();
+
+    // 主题切换按钮
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      if (document.body.classList.contains('light')) {
+        setTheme('dark');
+      } else {
+        setTheme('light');
+      }
+    });
+  }
+
+  // DOM 已就绪，开始初始化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
+```
