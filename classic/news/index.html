@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="theme-color" content="#D97706"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<title>南工资讯 · AI 每日情报看板</title>
+<style>
+:root{
+  --primary:#D97706; --primary-soft:#FEF3C7; --accent:#B45309;
+  --bg:#F6F5F3; --surface:#FFFFFF; --surface-2:#FAFAF9;
+  --fg:#1C1917; --muted:#78716C; --border:#E7E5E4;
+  --danger:#DC2626; --danger-soft:#FEF2F2; --danger-border:#FCA5A5;
+  --cyan:#0369A1; --cyan-solid:#0EA5E9; --cyan-soft:#E0F2FE; --cyan-border:#7DD3FC;
+  --success:#16A34A; --info:#2563EB;
+  --r-sm:8px; --r-md:12px; --r-lg:16px;
+  --shadow:0 1px 2px rgba(28,25,23,.05), 0 8px 24px -12px rgba(28,25,23,.12);
+  font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+html[data-theme="dark"]{
+  --primary:#F59E0B; --primary-soft:#3A2A0E; --accent:#FBBF24;
+  --bg:#121110; --surface:#1E1C1A; --surface-2:#242220;
+  --fg:#FAFAF9; --muted:#A8A29E; --border:#35322F;
+  --danger:#F87171; --danger-soft:#2A1315; --danger-border:#7F1D1D;
+  --cyan:#7DD3FC; --cyan-solid:#38BDF8; --cyan-soft:#0C2536; --cyan-border:#075985;
+  --success:#4ADE80; --info:#60A5FA;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;
+  padding-bottom:env(safe-area-inset-bottom)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ---------- Header ---------- */
+.hero{position:relative;background:linear-gradient(135deg,#C2410C 0%,#D97706 55%,#F59E0B 100%);
+  color:#fff;padding:calc(env(safe-area-inset-top) + 20px) 16px 20px}
+.brand-mark{position:absolute;top:calc(env(safe-area-inset-top) + 7px);right:13px;
+  font-size:10px;line-height:1;letter-spacing:.03em;font-weight:500;
+  color:rgba(255,255,255,.55);user-select:none;pointer-events:none;z-index:5}
+.hero-inner{max-width:880px;margin:0 auto}
+.hero-top{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);
+  display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;flex-shrink:0}
+.hero h1{font-size:19px;font-weight:700;letter-spacing:-.01em;line-height:1.25}
+.hero .sub{font-size:11.5px;opacity:.9;margin-top:2px}
+.icon-btn{margin-left:auto;width:36px;height:36px;border-radius:10px;border:1px solid rgba(255,255,255,.28);
+  background:rgba(255,255,255,.14);color:#fff;font-size:15px;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center}
+.icon-btn:active{background:rgba(255,255,255,.28)}
+.hero-stats{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.2);border-radius:var(--r-sm);
+  padding:6px 11px;font-size:11.5px;line-height:1.35}
+.stat b{display:block;font-size:16px;font-weight:700;letter-spacing:-.02em}
+
+.wrap{max-width:880px;margin:0 auto;padding:14px 16px 40px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);
+  box-shadow:var(--shadow);margin-bottom:14px;overflow:hidden}
+.card-head{display:flex;align-items:center;gap:8px;padding:13px 15px;border-bottom:1px solid var(--border);
+  font-size:14.5px;font-weight:700}
+.card-head .dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.card-head .count{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted);background:var(--surface-2);
+  border:1px solid var(--border);border-radius:999px;padding:2px 9px}
+.card-body{padding:12px 15px}
+.brief li{list-style:none;display:flex;gap:9px;padding:6px 0;font-size:13px;line-height:1.6;
+  border-bottom:.5px dashed var(--border)}
+.brief li:last-child{border-bottom:none}
+.brief .n{flex-shrink:0;width:17px;height:17px;border-radius:5px;background:var(--primary-soft);color:var(--accent);
+  font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:3px}
+
+.filters{position:sticky;top:0;z-index:30;background:var(--bg);padding:10px 0 8px;margin-bottom:14px;
+  border-bottom:1px solid var(--border)}
+.search{position:relative;margin-bottom:9px}
+.search input{width:100%;padding:9px 34px 9px 32px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface);color:var(--fg);font-size:13px;outline:none}
+.search input:focus{border-color:var(--primary)}
+.search .si{position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.5}
+.search .clr{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:22px;height:22px;border:none;
+  background:var(--border);color:var(--muted);border-radius:50%;cursor:pointer;font-size:12px;display:none;
+  align-items:center;justify-content:center;line-height:1}
+.search.has .clr{display:flex}
+.chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex-shrink:0;appearance:none;border:1px solid var(--border);background:var(--surface);color:var(--muted);
+  border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:500;cursor:pointer;white-space:nowrap}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.chip.comp.active{background:var(--danger);border-color:var(--danger)}
+.chip.dl.active{background:var(--cyan-solid);border-color:var(--cyan-solid)}
+
+.item{padding:11px 0;border-bottom:.5px solid var(--border)}
+.item:last-child{border-bottom:none}
+.item-top{display:flex;align-items:center;gap:7px;margin-bottom:3px;flex-wrap:wrap}
+.date{font-size:11px;color:var(--muted);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.tag{font-size:10px;font-weight:700;border-radius:4px;padding:1px 6px;line-height:1.5}
+.tag-new{background:var(--success);color:#fff}
+.tag-comp{background:var(--danger);color:#fff}
+.tag-org{background:var(--surface-2);color:var(--muted);border:1px solid var(--border)}
+.title{font-size:13.8px;font-weight:500;line-height:1.5;display:block}
+.title:hover{color:var(--accent)}
+.summary{font-size:11.8px;color:var(--muted);line-height:1.55;margin-top:4px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.src{font-size:11px;color:var(--muted);margin-top:4px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.src .host{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10.5px;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;word-break:break-all}
+.acts{display:flex;gap:6px;margin-top:6px}
+.acts a,.acts button{font-size:11px;padding:3px 10px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface-2);color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.acts a:hover,.acts button:hover{border-color:var(--primary);color:var(--accent)}
+.item.is-comp{background:var(--danger-soft);border-left:3px solid var(--danger);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;margin:6px -6px;padding:11px 6px 11px 10px}
+.item.is-comp .title{color:var(--danger);font-weight:700}
+.item.is-comp .src .host{border-color:var(--danger-border)}
+
+/* 截止时间 / 报名时间提醒 —— 浅蓝整条高亮（置于竞赛标红之后，可叠加） */
+.item.is-dl{background:var(--cyan-soft);border-left:3px solid var(--cyan-solid);
+  border-radius:0 var(--r-sm) var(--r-sm) 0;margin:6px -6px;padding:11px 6px 11px 10px}
+.item.is-dl .title{color:var(--cyan);font-weight:600}
+.item.is-dl .src .host{border-color:var(--cyan-border);background:transparent}
+.item.is-dl.is-comp{border-left-color:var(--danger)}
+.item.is-dl.is-comp .title{color:var(--danger);font-weight:700}
+.tag-dl{background:var(--cyan-solid);color:#fff}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);padding:2px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:4px}
+.legend i{width:9px;height:9px;border-radius:2px;display:inline-block}
+.comp-banner{display:flex;align-items:center;gap:8px;background:var(--danger-soft);border:1px dashed var(--danger-border);
+  border-radius:var(--r-sm);padding:8px 11px;font-size:11.5px;font-weight:600;color:var(--danger);margin-bottom:8px}
+
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding:0 15px 10px;scrollbar-width:none}
+.subtabs::-webkit-scrollbar{display:none}
+.subtab{flex-shrink:0;appearance:none;border:none;background:var(--surface-2);color:var(--muted);
+  border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer;white-space:nowrap}
+.subtab.active{background:var(--fg);color:var(--bg);font-weight:600}
+
+.ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.ch{display:flex;align-items:center;gap:9px;background:var(--surface-2);border:1px solid var(--border);
+  border-radius:var(--r-md);padding:10px 11px}
+.ch:active{transform:scale(.98)}
+.ch:hover{border-color:var(--primary)}
+.ch-ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:13px;font-weight:700;flex-shrink:0}
+.ch-nm{font-size:12.8px;font-weight:600;line-height:1.3}
+.ch-ds{font-size:10.5px;color:var(--muted);line-height:1.3}
+.wc{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:.5px solid var(--border)}
+.wc:last-child{border-bottom:none}
+.wc-av{width:34px;height:34px;border-radius:9px;color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.wc-nm{font-size:13px;font-weight:600}
+.wc-id{font-size:11px;color:var(--muted)}
+
+.empty{text-align:center;padding:26px 10px;color:var(--muted);font-size:12.5px}
+.help{font-size:12px;color:var(--muted);line-height:1.85}
+.help b{color:var(--fg)}
+.help code{background:var(--surface-2);border:1px solid var(--border);border-radius:4px;
+  padding:1px 5px;font-size:11px;font-family:ui-monospace,Menlo,monospace;word-break:break-all}
+.foot{text-align:center;font-size:11px;color:var(--muted);padding:18px 0 6px;line-height:1.8}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);
+  font-size:12.5px;padding:9px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;
+  max-width:80vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:520px){.hero h1{font-size:17px}.wrap{padding:12px 13px 36px}
+  .ch-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="brand-mark">dingyinpeng原创</span>
+  <div class="hero-inner">
+    <div class="hero-top">
+      <div class="logo">南</div>
+      <div>
+        <h1>南工资讯 · AI 每日情报看板</h1>
+        <div class="sub">南阳理工学院 · 全网聚合 · 竞赛标红 · 附原文链接</div>
+      </div>
+      <button class="icon-btn" id="themeBtn" title="切换主题">🌓</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><b id="sTotal">—</b>收录条目</div>
+      <div class="stat"><b id="sComp">—</b>竞赛相关</div>
+      <div class="stat" style="border-color:var(--cyan-border)"><b id="sDl">—</b>截止提醒</div>
+      <div class="stat"><b id="sUpdate">—</b>最近更新</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="card" id="briefCard">
+    <div class="card-head"><span class="dot" style="background:var(--primary)"></span>今日要点 · AI 摘要</div>
+    <div class="card-body"><ul class="brief" id="briefList"></ul></div>
+  </section>
+
+  <div class="filters">
+    <div class="search" id="searchWrap">
+      <span class="si">🔍</span>
+      <input id="q" type="search" placeholder="搜索标题 / 来源 / 部门…" autocomplete="off"/>
+      <button class="clr" id="clrBtn" title="清空">✕</button>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip active" data-f="all">全部</button>
+      <button class="chip comp" data-f="comp">🔴 竞赛标红</button>
+      <button class="chip dl" data-f="dl">🔵 截止提醒</button>
+      <button class="chip" data-f="notice">📋 通知公告</button>
+      <button class="chip" data-f="news">📰 综合新闻</button>
+      <button class="chip" data-f="media">📺 媒体报道</button>
+      <button class="chip" data-f="new">✨ 本期新增</button>
+    </div>
+    <div class="legend">
+      <span><i style="background:var(--danger)"></i>红色 = 竞赛 / 赛事 / 获奖</span>
+      <span><i style="background:var(--cyan-solid)"></i>浅蓝 = 含截止时间或报名时间（整条高亮）</span>
+      <span><i style="background:var(--success)"></i>NEW = 本期新收录</span>
+    </div>
+  </div>
+
+  <section class="card" id="secComp">
+    <div class="card-head">
+      <span class="dot" style="background:var(--danger)"></span>
+      <span style="color:var(--danger)">⚠️ 竞赛 / 赛事专区 · 重点提醒</span>
+      <span class="count" id="cComp">0</span>
+    </div>
+    <div class="card-body" id="listComp"></div>
+  </section>
+
+  <section class="card" id="secNotice">
+    <div class="card-head"><span class="dot" style="background:var(--info)"></span>📋 通知公告<span class="count" id="cNotice">0</span></div>
+    <div class="subtabs" id="orgTabs"></div>
+    <div class="card-body" style="padding-top:0" id="listNotice"></div>
+  </section>
+
+  <section class="card" id="secNews">
+    <div class="card-head"><span class="dot" style="background:var(--success)"></span>📰 综合新闻动态<span class="count" id="cNews">0</span></div>
+    <div class="card-body" id="listNews"></div>
+  </section>
+
+  <section class="card" id="secMedia">
+    <div class="card-head"><span class="dot" style="background:#DB2777"></span>📺 媒体报道 · 公众号转载<span class="count" id="cMedia">0</span></div>
+    <div class="card-body" id="listMedia"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="dot" style="background:var(--accent)"></span>🔗 官方渠道一键直达</div>
+    <div class="card-body"><div class="ch-grid" id="chGrid"></div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="dot" style="background:var(--primary)"></span>💬 官方微信公众号</div>
+    <div class="card-body" id="wcList"></div>
+  </section>
+
+  <section class="card">
+    <div class="card-head"><span class="dot" style="background:var(--muted)"></span>📖 查看与更新说明</div>
+    <div class="card-body help">
+      <p>1. <b>每日自动更新</b>：系统每天 <b>07:30</b> 自动检索官网、各二级学院、教务处、招生就业处、科研处、校友会、微信公众号及外部媒体，由 AI 筛选去重后重写数据文件，页面打开即为最新内容。</p>
+      <p style="margin-top:8px">2. <b>手机端查看</b>：把本页地址发给手机浏览器打开即可，页面为移动端优先设计；建议在浏览器中「添加到主屏幕」，之后可像 App 一样一键打开。</p>
+      <p style="margin-top:8px">3. <b>标红规则</b>：标题或内容含「竞赛 / 大赛 / 挑战赛 / 创新大赛 / 学科竞赛 / ICPC / CCPC / 三创赛 / 获奖 / 报名参赛」等关键词的条目自动标红并置顶到竞赛专区。</p>
+      <p style="margin-top:8px">4. <b>浅蓝规则</b>：凡通知中写明<b>截止时间、报名时间、报送/提交/申报期限、活动起止</b>的条目，整条以浅蓝底高亮，并在标题前生成 <code>⏰ 截止 X月X日</code> 标签。已过期的截止日期会自动隐藏该提醒。既是竞赛又含截止时间的条目，显示为<b>浅蓝底 + 红色左边框</b>，两个信号同时保留。</p>
+      <p style="margin-top:8px">5. <b>链接直达</b>：每条消息下方显示来源域名与「打开原文 / 复制链接」，点击即可跳转官方原始页面。微信推文链接需在微信或手机浏览器中打开。</p>
+      <p style="margin-top:8px">6. <b>快速筛选</b>：点顶部「🔵 截止提醒」只看所有带截止时间的条目，点「🔴 竞赛标红」只看竞赛与赛事。</p>
+      <p style="margin-top:8px">7. <b>手动刷新</b>：若刚完成更新却看到旧内容，是浏览器缓存所致，下拉刷新或清除该页面缓存即可。</p>
+      <p style="margin-top:8px">8. <b>本地离线版</b>：目录 <code>nyist-dashboard</code> 下的 <code>index.html</code> 与 <code>data.js</code> 可直接双击打开，无需联网、无需服务器，数据同样每日被自动重写。</p>
+    </div>
+  </section>
+
+  <div class="foot">
+    数据来源：南阳理工学院官网及各子站、官方微信公众号、外部媒体公开信息<br/>
+    所有条目均由 AI 每日筛选并附原始链接 · 竞赛类消息已标红突出显示<br/>
+    <span id="footTime"></span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+'use strict';
+
+var D = window.NYIST_DATA || {items:[],brief:[],channels:[],wechat:[],meta:{}};
+var items=(D.items||[]).slice();
+var state={filter:'all', org:'全部', q:''};
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function host(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return '';}}
+items.sort(function(a,b){return (b.date||'')<(a.date||'')?-1:(b.date||'')>(a.date||'')?1:0;});
+function isComp(it){return !!(it.isComp || it.group==='comp');}
+function isNew(it){return !!it.isNew;}
+
+/* ---------- 截止时间 / 报名时间自动识别 ----------
+   1) 优先取数据里的 deadline 字段（AI 每日写入，最准）
+   2) 否则扫描标题+摘要：必须同时出现「时间类关键词」与「具体日期」
+   3) 已过期的截止日期不再提醒                                        */
+var NOW = new Date();
+var TODAY0 = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate()).getTime();
+var DL_KEY = /截止|截至|前报名|报名截止|报名至|报名时间|报名|征集|申报|报送|提交|公示|活动|培训|集训|训练营|赛程|评审|答辩|材料/;
+var DATE_RE = /(?:\d{4}年)?\d{1,2}月\d{1,2}日(?:\s*\d{1,2}[:：]\d{2})?/g;
+
+function toTs(s){
+  var m = String(s).match(/(?:(\d{4})年)?(\d{1,2})月(\d{1,2})日/);
+  if(!m) return null;
+  var y = m[1] ? parseInt(m[1],10) : NOW.getFullYear();
+  var ts = new Date(y, parseInt(m[2],10)-1, parseInt(m[3],10)).getTime();
+  // 未写年份且已过期时：只有"过期超过半年"才认为是明年的日期（如 12 月里写的 1 月），
+  // 否则按当年已过期处理，避免把上周的报名截止当成明年的事
+  if(!m[1] && ts < TODAY0 && (TODAY0 - ts) > 180*86400000){
+    ts = new Date(y+1, parseInt(m[2],10)-1, parseInt(m[3],10)).getTime();
+  }
+  return ts;
+}
+function dlInfo(it){
+  if(it._dl !== undefined) return it._dl;
+  var r = null;
+  if(it.deadline){
+    r = { text: String(it.deadline), ts: toTs(it.deadline) };
+  } else {
+    var t = (it.title||'')+' '+(it.summary||'');
+    if(DL_KEY.test(t)){
+      var last=null, m; DATE_RE.lastIndex=0;
+      while((m = DATE_RE.exec(t))) last = m[0];
+      if(last) r = { text: last, ts: toTs(last) };
+    }
+  }
+  if(r && r.ts !== null && r.ts < TODAY0) r = null;      // 已过期
+  it._dl = r;
+  return r;
+}
+function isDl(it){ return !!dlInfo(it); }
+
+function match(it){
+  if(state.q){ var t=(it.title||'')+' '+(it.source||'')+' '+(it.org||'')+' '+(it.summary||'');
+    if(t.toLowerCase().indexOf(state.q.toLowerCase())<0) return false; }
+  switch(state.filter){
+    case 'dl': return isDl(it);
+    case 'comp': return isComp(it);
+    case 'notice': return it.group==='notice';
+    case 'news': return it.group==='news';
+    case 'media': return it.group==='media';
+    case 'new': return isNew(it);
+    default: return true;
+  }
+}
+function itemHTML(it){
+  var comp=isComp(it), h=host(it.url), tags='';
+  var dl=dlInfo(it);
+  if(isNew(it)) tags+='<span class="tag tag-new">NEW</span>';
+  if(comp) tags+='<span class="tag tag-comp">竞赛</span>';
+  if(dl) tags+='<span class="tag tag-dl">⏰ 截止 '+(esc(dl.text)||'')+'</span>';
+  if(it.org) tags+='<span class="tag tag-org">'+esc(it.org)+'</span>';
+  return '<div class="item'+(comp?' is-comp':'')+(dl?' is-dl':'')+'">'
+    +'<div class="item-top"><span class="date">'+esc(it.date||'')+'</span>'+tags+'</div>'
+    +'<a class="title" href="'+esc(it.url)+'" target="_blank" rel="noopener">'+esc(it.title)+'</a>'
+    +(it.summary?'<div class="summary">'+esc(it.summary)+'</div>':'')
+    +'<div class="src">来源：'+esc(it.source||'—')+(h?' <span class="host">'+esc(h)+'</span>':'')+'</div>'
+    +'<div class="acts"><a href="'+esc(it.url)+'" target="_blank" rel="noopener">打开原文 ↗</a>'
+    +'<button data-copy="'+esc(it.url)+'">复制链接</button></div></div>';
+}
+function fill(el,arr,t){ if(el) el.innerHTML = arr.length? arr.map(itemHTML).join('')
+  : '<div class="empty">'+(t||'暂无内容')+'</div>'; }
+
+function render(){
+  var all=items.filter(match);
+  var comp=all.filter(isComp);
+  var notice=all.filter(function(i){return i.group==='notice'&&!isComp(i);});
+  var news=all.filter(function(i){return i.group==='news'&&!isComp(i);});
+  var media=all.filter(function(i){return i.group==='media'&&!isComp(i);});
+  var searching=!!state.q||state.filter!=='all';
+  document.getElementById('secComp').style.display=(comp.length||!searching)?'':'none';
+  document.getElementById('secNotice').style.display=(notice.length||!searching)?'':'none';
+  document.getElementById('secNews').style.display=(news.length||!searching)?'':'none';
+  document.getElementById('secMedia').style.display=(media.length||!searching)?'':'none';
+  document.getElementById('briefCard').style.display=searching?'none':'';
+
+  document.getElementById('listComp').innerHTML = comp.length
+    ? '<div class="comp-banner">⚠️ 以下内容涉及竞赛 / 赛事 / 获奖，请重点关注报名与截止时间</div>'+comp.map(itemHTML).join('')
+    : '<div class="empty">本期暂无竞赛相关消息</div>';
+
+  var orgs=['全部'];
+  notice.forEach(function(i){ if(i.org&&orgs.indexOf(i.org)<0) orgs.push(i.org); });
+  if(orgs.indexOf(state.org)<0) state.org='全部';
+  document.getElementById('orgTabs').innerHTML=orgs.map(function(o){
+    return '<button class="subtab'+(o===state.org?' active':'')+'" data-org="'+esc(o)+'">'+esc(o)+'</button>';}).join('');
+  fill(document.getElementById('listNotice'), state.org==='全部'?notice:notice.filter(function(i){return i.org===state.org;}), '暂无通知');
+  fill(document.getElementById('listNews'), news, '暂无新闻');
+  fill(document.getElementById('listMedia'), media, '暂无媒体报道');
+  document.getElementById('cComp').textContent=comp.length;
+  document.getElementById('cNotice').textContent=notice.length;
+  document.getElementById('cNews').textContent=news.length;
+  document.getElementById('cMedia').textContent=media.length;
+}
+
+document.getElementById('briefList').innerHTML=(D.brief||[]).map(function(b,i){
+  return '<li><span class="n">'+(i+1)+'</span><span>'+esc(b)+'</span></li>';}).join('')||'<li>暂无摘要</li>';
+document.getElementById('chGrid').innerHTML=(D.channels||[]).map(function(c){
+  return '<a class="ch" href="'+esc(c.url)+'" target="_blank" rel="noopener">'
+    +'<span class="ch-ic" style="background:'+esc(c.color||'#D97706')+'">'+esc((c.name||'链').slice(0,1))+'</span>'
+    +'<span><span class="ch-nm">'+esc(c.name)+'</span><br/><span class="ch-ds">'+esc(c.desc)+'</span></span></a>';}).join('');
+document.getElementById('wcList').innerHTML=(D.wechat||[]).map(function(w){
+  return '<div class="wc"><span class="wc-av" style="background:'+esc(w.color||'#D97706')+'">'
+    +esc((w.name||'微').replace('南阳理工学院','').slice(0,1)||'微')+'</span>'
+    +'<span><span class="wc-nm">'+esc(w.name)+'</span><br/><span class="wc-id">'+esc(w.id)+'</span></span></div>';}).join('');
+
+var m=D.meta||{};
+document.getElementById('sTotal').textContent=m.totalItems||items.length;
+document.getElementById('sComp').textContent=m.compCount||items.filter(isComp).length;
+document.getElementById('sDl').textContent=items.filter(isDl).length;
+document.getElementById('sUpdate').textContent=(m.updatedAt||'').slice(5)||'—';
+document.getElementById('footTime').textContent='最近更新：'+(m.updatedAt||'—')+' · 下次自动更新：'+(m.nextRun||'每日 07:30');
+
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show');},1800); }
+document.getElementById('chips').addEventListener('click',function(e){
+  var b=e.target.closest('.chip'); if(!b) return; state.filter=b.dataset.f;
+  [].forEach.call(this.querySelectorAll('.chip'),function(x){x.classList.remove('active');});
+  b.classList.add('active'); render(); });
+document.getElementById('orgTabs').addEventListener('click',function(e){
+  var b=e.target.closest('.subtab'); if(!b) return; state.org=b.dataset.org; render(); });
+var q=document.getElementById('q');
+q.addEventListener('input',function(){ state.q=this.value.trim();
+  document.getElementById('searchWrap').classList.toggle('has',!!state.q); render(); });
+document.getElementById('clrBtn').addEventListener('click',function(){ q.value=''; state.q='';
+  document.getElementById('searchWrap').classList.remove('has'); render(); q.focus(); });
+document.addEventListener('click',function(e){
+  var b=e.target.closest('[data-copy]'); if(!b) return;
+  var url=b.dataset.copy, done=function(){toast('链接已复制，可粘贴到浏览器打开');};
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(url).then(done,function(){fallbackCopy(url,done);});
+  else fallbackCopy(url,done); });
+function fallbackCopy(url,done){ var ta=document.createElement('textarea'); ta.value=url;
+  ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select();
+  try{document.execCommand('copy'); done();}catch(err){toast('复制失败，请长按链接手动复制');}
+  document.body.removeChild(ta); }
+
+var saved=null; try{saved=localStorage.getItem('nyist-theme');}catch(e){}
+if(!saved) saved = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark':'light';
+document.documentElement.setAttribute('data-theme', saved);
+document.getElementById('themeBtn').addEventListener('click', function(){
+  var cur=document.documentElement.getAttribute('data-theme'), nx=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme', nx);
+  try{localStorage.setItem('nyist-theme',nx);}catch(e){}
+  var t=document.getElementById('toast'); t.textContent=nx==='dark'?'已切换到深色模式':'已切换到浅色模式';
+  t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('show');},1500);
+});
+
+render();
+})();
+</script>
+</body>
+</html>

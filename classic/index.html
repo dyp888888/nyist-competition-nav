@@ -1,0 +1,2979 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>南工科创竞赛导航站</title>
+<style>
+/* ========== 基础重置与全局变量 ========== */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg: #0B1220;
+  --card: #1E293B;
+  --text: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --accent: #38BDF8;
+  --active: #34D399;
+  --warning: #F59E0B;
+  --ended: #64748B;
+  --border: rgba(56, 189, 248, 0.15);
+  --nav-bg: rgba(11, 18, 32, 0.88);
+  --hero-bg: linear-gradient(135deg, #0B1220 0%, #0F1B2D 50%, #132A3E 100%);
+  --grid-line: rgba(56, 189, 248, 0.07);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --mark-bg: rgba(239, 68, 68, 0.35);
+  --mark-color: #FCA5A5;
+  --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+body.light {
+  --bg: #F8FAFC;
+  --card: #FFFFFF;
+  --text: #0F172A;
+  --text-secondary: #475569;
+  --accent: #0284C7;
+  --active: #059669;
+  --warning: #D97706;
+  --ended: #94A3B8;
+  --border: rgba(2, 132, 199, 0.2);
+  --nav-bg: rgba(255, 255, 255, 0.92);
+  --hero-bg: linear-gradient(135deg, #F8FAFC 0%, #E0F2FE 50%, #BAE6FD 100%);
+  --grid-line: rgba(2, 132, 199, 0.08);
+  --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --mark-bg: rgba(239, 68, 68, 0.15);
+  --mark-color: #B91C1C;
+  --shadow-light: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}
+
+/* ========== 顶部导航栏 ========== */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 60px;
+  background: var(--nav-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+}
+
+.nav-container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-brand {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.5px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-links a {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  transition: color 0.2s;
+}
+
+.nav-links a:hover {
+  color: var(--accent);
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 38px;
+  height: 38px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  color: var(--text);
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+/* 汉堡按钮默认隐藏 */
+.nav-toggle {
+  display: none;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 1.3rem;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ========== 首屏区 ========== */
+.hero {
+  min-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 120px 20px 60px;
+  background: var(--hero-bg);
+  position: relative;
+  overflow: hidden;
+  transition: background 0.3s ease;
+}
+
+/* 纯 CSS 网格纹理 */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 动态特效画布：置于内容下方，不拦截点击 */
+.hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 原创署名：低调显示 */
+.hero-credit {
+  position: absolute;
+  bottom: 16px;
+  right: 20px;
+  font-size: 0.75rem;
+  color: rgba(248, 250, 252, 0.4);
+  letter-spacing: 0.05em;
+  pointer-events: none;
+  z-index: 2;
+}
+
+body.light .hero-credit {
+  color: rgba(15, 23, 42, 0.35);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  max-width: 800px;
+}
+
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 16px;
+}
+
+.hero-subtitle {
+  font-size: 1.1rem;
+  color: var(--text-secondary);
+  margin-bottom: 32px;
+}
+
+.hero-btn {
+  background: var(--accent);
+  color: #0B1220;
+  border: none;
+  padding: 14px 32px;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.hero-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+}
+
+/* ========== 数据看板 ========== */
+.stats {
+  padding: 60px 20px 20px;
+}
+
+.stats-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 20px;
+}
+
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 16px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent);
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.stat-label {
+  color: var(--text-secondary);
+  margin-top: 8px;
+  font-size: 0.95rem;
+}
+
+/* ========== 即将截止横条 ========== */
+.upcoming {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.upcoming-track {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  padding-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+  scroll-snap-type: x mandatory;
+}
+
+.upcoming-track::-webkit-scrollbar {
+  height: 6px;
+}
+
+.upcoming-track::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.upcoming-item {
+  flex: 0 0 280px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  scroll-snap-align: start;
+  box-shadow: var(--shadow-light);
+  transition: border-color 0.2s;
+}
+
+.upcoming-item:hover {
+  border-color: var(--accent);
+}
+
+.upcoming-name {
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.upcoming-date {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.upcoming-days {
+  color: var(--warning);
+  font-weight: 600;
+  margin-top: 4px;
+  font-size: 0.9rem;
+}
+
+.upcoming-empty {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  padding: 20px 0;
+}
+
+.upcoming-hint {
+  margin-top: 12px;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  padding-left: 2px;
+}
+
+.upcoming-hint b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ========== 列表区与筛选区 ========== */
+.list-section {
+  scroll-margin-top: 70px;
+  padding-bottom: 60px;
+}
+
+.filter-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 900;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 16px 20px;
+  box-shadow: var(--shadow-light);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  transition: background 0.3s ease;
+}
+
+.filter-bar select,
+.filter-bar input[type="text"] {
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  outline: none;
+  font-size: 0.9rem;
+  min-width: 120px;
+}
+
+.filter-bar select:focus,
+.filter-bar input[type="text"]:focus {
+  border-color: var(--accent);
+}
+
+.search-box {
+  flex: 1;
+  min-width: 200px;
+}
+
+.favorite-toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.favorite-toggle input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+
+.result-info {
+  max-width: 1100px;
+  margin: 16px auto 0;
+  padding: 0 20px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+/* ========== 竞赛卡片网格 ========== */
+.cards-grid {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* 卡片淡入动画 */
+@keyframes cardFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  opacity: 0;
+  animation: cardFadeIn 0.4s ease forwards;
+  transition: border-color 0.2s;
+}
+
+/* 注意：动画结束后悬停上浮，使用 !important 防止动画 forwards 覆盖 */
+.card:hover {
+  transform: translateY(-4px) !important;
+  border-color: var(--accent);
+}
+
+.card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 6px;
+  word-break: break-word;
+}
+
+.card-alias {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-bottom: 10px;
+}
+
+/* 收藏按钮 */
+.fav-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  color: var(--text-secondary);
+  line-height: 1;
+  padding: 4px;
+  transition: color 0.2s, transform 0.2s;
+  flex-shrink: 0;
+}
+
+.fav-btn:hover {
+  color: #FBBF24;
+  transform: scale(1.1);
+}
+
+.fav-btn.active {
+  color: #FBBF24;
+}
+
+/* 标签与状态徽章 */
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.8;
+}
+
+.tag-level-national {
+  background: rgba(248, 113, 113, 0.2);
+  color: #FCA5A5;
+  border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.tag-level-province {
+  background: rgba(96, 165, 250, 0.2);
+  color: #93C5FD;
+  border: 1px solid rgba(96, 165, 250, 0.4);
+}
+
+.tag-level-school {
+  background: rgba(148, 163, 184, 0.2);
+  color: #CBD5E1;
+  border: 1px solid rgba(148, 163, 184, 0.4);
+}
+
+.tag-category {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.8;
+  white-space: nowrap;
+}
+
+.status-active {
+  background: rgba(52, 211, 153, 0.2);
+  color: var(--active);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+}
+
+.status-warning {
+  background: rgba(245, 158, 11, 0.2);
+  color: var(--warning);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.status-ended {
+  background: rgba(100, 116, 139, 0.2);
+  color: var(--ended);
+  border: 1px solid rgba(100, 116, 139, 0.4);
+}
+
+.status-pending {
+  background: rgba(56, 189, 248, 0.15);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+/* 关键词高亮 */
+mark.highlight {
+  background: var(--mark-bg);
+  color: var(--mark-color);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+
+/* 卡片元信息 */
+.card-meta {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  margin-bottom: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.meta-label {
+  font-weight: 500;
+}
+
+.detail-btn {
+  width: 100%;
+  background: var(--accent);
+  color: #0B1220;
+  border: none;
+  padding: 10px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.detail-btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+/* ========== 空状态 ========== */
+.empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--text-secondary);
+}
+
+.empty-graphic {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 20px;
+  position: relative;
+  border: 3px dashed var(--border);
+  border-radius: 50%;
+}
+
+.empty-graphic::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--accent);
+  border-radius: 4px;
+  opacity: 0.6;
+}
+
+/* ========== 关于本站 ========== */
+.about {
+  max-width: 800px;
+  margin: 60px auto;
+  padding: 0 20px;
+  scroll-margin-top: 70px;
+}
+
+.about h2 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.about p {
+  color: var(--text-secondary);
+  margin-bottom: 12px;
+  font-size: 0.95rem;
+}
+
+/* ========== 页脚 ========== */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  background: var(--bg);
+}
+
+footer p {
+  margin-bottom: 4px;
+}
+
+/* ========== 回到顶部按钮 ========== */
+.back-to-top {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0B1220;
+  border: none;
+  cursor: pointer;
+  font-size: 1.5rem;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 1500;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, opacity 0.2s;
+}
+
+.back-to-top.show {
+  display: flex;
+}
+
+.back-to-top:hover {
+  transform: translateY(-3px);
+}
+
+/* ========== 详情弹层 ========== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: none;
+}
+
+.modal.active {
+  display: block;
+}
+
+.modal-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+.modal-content {
+  position: relative;
+  background: var(--card);
+  color: var(--text);
+  max-width: 800px;
+  width: 100%;
+  margin: 40px auto;
+  border-radius: 12px;
+  max-height: 80vh;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.6rem;
+  cursor: pointer;
+  line-height: 1;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.modal-close:hover {
+  color: var(--text);
+}
+
+.modal-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  margin-bottom: 16px;
+  padding-right: 40px;
+  color: var(--text);
+  word-break: break-word;
+}
+
+.info-section {
+  margin-top: 16px;
+}
+
+.info-section h3 {
+  color: var(--accent);
+  font-size: 1rem;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--accent);
+  padding-left: 10px;
+}
+
+.info-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+
+.info-label {
+  min-width: 80px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.info-value {
+  flex: 1;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.modal-links {
+  margin-top: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-block;
+  padding: 8px 18px;
+  background: var(--accent);
+  color: #0B1220;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  font-size: 0.9rem;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.btn:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+
+.btn-secondary {
+  background: var(--card);
+  color: var(--accent);
+  border: 1px solid var(--accent);
+}
+
+/* ========== 响应式：移动端 375px 可用 ========== */
+@media (max-width: 768px) {
+  .nav-toggle {
+    display: flex;
+  }
+
+  .nav-links {
+    display: none;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--nav-bg);
+    backdrop-filter: blur(10px);
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+    border-bottom: 1px solid var(--border);
+    z-index: 999;
+  }
+
+  .nav-links.active {
+    display: flex;
+  }
+
+  .hero {
+    min-height: 70vh;
+    padding-top: 100px;
+  }
+
+  .stats-container {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  /* 移动端筛选控件竖排后高度很大，吸顶会遮住列表，改为随页面滚动 */
+  .filter-bar {
+    position: static;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  /* 首屏空间有限，隐藏浮动标签以保证标题可读性 */
+  .hero-chips {
+    display: none;
+  }
+
+  .filter-bar select,
+  .filter-bar input[type="text"] {
+    width: 100%;
+  }
+
+  .search-box {
+    width: 100%;
+    flex: none;
+  }
+
+  .favorite-toggle {
+    justify-content: flex-start;
+  }
+
+  .cards-grid {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .modal-content {
+    margin: 0;
+    max-height: 100vh;
+    height: 100%;
+    border-radius: 0;
+    width: 100%;
+  }
+
+  .back-to-top {
+    right: 16px;
+    bottom: 16px;
+    width: 44px;
+    height: 44px;
+  }
+
+  .ai-updates {
+    padding: 0 12px;
+  }
+
+  .ai-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .ai-feed-item {
+    padding: 12px 14px;
+  }
+}
+
+/* ============================================================
+   AI 每日更新模块（本模块为增量新增，不影响原有样式）
+   ============================================================ */
+.ai-updates {
+  max-width: 1100px;
+  margin: 40px auto 0;
+  padding: 0 20px;
+  scroll-margin-top: 70px;
+}
+
+.ai-container {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px 22px;
+  box-shadow: var(--shadow);
+}
+
+.ai-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.ai-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ai-title-wrap .section-title {
+  margin-bottom: 0;
+}
+
+.ai-badge {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  padding: 2px 10px;
+  background: rgba(56, 189, 248, 0.08);
+  white-space: nowrap;
+}
+
+.ai-meta {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.ai-meta b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.ai-brief {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 18px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: rgba(56, 189, 248, 0.06);
+  border-left: 3px solid var(--accent);
+}
+
+.ai-brief-item {
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.ai-brief:empty {
+  display: none;
+}
+
+/* ---------- 更新流时间线 ---------- */
+/* 用变量统一算时间轴竖线的横坐标，避免与圆点错位 */
+.ai-feed {
+  --ai-pad: 6px;
+  --ai-date-w: 54px;
+  --ai-gap: 12px;
+  --ai-dot-w: 11px;
+  position: relative;
+  padding-left: var(--ai-pad);
+}
+
+.ai-feed::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--ai-pad) + var(--ai-date-w) + var(--ai-gap) + var(--ai-dot-w) / 2);
+  top: 6px;
+  bottom: 6px;
+  width: 1px;
+  background: var(--border);
+}
+
+.ai-feed-item {
+  display: flex;
+  gap: var(--ai-gap);
+  align-items: flex-start;
+  padding: 10px 14px 10px 0;
+  border-radius: 10px;
+  transition: background 0.18s;
+}
+
+.ai-feed-item:hover {
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.ai-date {
+  flex: 0 0 var(--ai-date-w);
+  text-align: right;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  padding-top: 2px;
+}
+
+.ai-dot {
+  flex: 0 0 var(--ai-dot-w);
+  width: var(--ai-dot-w);
+  height: var(--ai-dot-w);
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ended);
+  box-shadow: 0 0 0 3px var(--card);
+  z-index: 1;
+}
+
+.ai-feed-item.type-新增赛事 .ai-dot { background: #A78BFA; }
+.ai-feed-item.type-竞赛捷报 .ai-dot { background: #F87171; }
+.ai-feed-item.type-报名提醒 .ai-dot { background: var(--warning); }
+.ai-feed-item.type-赛程提醒 .ai-dot { background: var(--accent); }
+.ai-feed-item.type-信息更新 .ai-dot { background: var(--active); }
+
+.ai-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.ai-type {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  color: var(--text);
+  background: rgba(148, 163, 184, 0.18);
+  white-space: nowrap;
+}
+
+.ai-feed-item.type-新增赛事 .ai-type { background: rgba(167, 139, 250, 0.2); color: #C4B5FD; }
+.ai-feed-item.type-竞赛捷报 .ai-type { background: rgba(248, 113, 113, 0.18); color: #FCA5A5; }
+.ai-feed-item.type-报名提醒 .ai-type { background: rgba(245, 158, 11, 0.18); color: #FCD34D; }
+.ai-feed-item.type-赛程提醒 .ai-type { background: rgba(56, 189, 248, 0.18); color: var(--accent); }
+.ai-feed-item.type-信息更新 .ai-type { background: rgba(52, 211, 153, 0.18); color: #6EE7B7; }
+
+body.light .ai-feed-item.type-新增赛事 .ai-type { color: #6D28D9; }
+body.light .ai-feed-item.type-竞赛捷报 .ai-type { color: #B91C1C; }
+body.light .ai-feed-item.type-报名提醒 .ai-type { color: #B45309; }
+body.light .ai-feed-item.type-信息更新 .ai-type { color: #047857; }
+
+.ai-feed-title {
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  line-height: 1.5;
+}
+
+.ai-feed-title:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.ai-sub {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.ai-comp {
+  color: var(--accent);
+  cursor: pointer;
+  border-bottom: 1px dashed var(--accent);
+}
+
+.ai-comp:hover {
+  color: var(--text);
+}
+
+.ai-note {
+  color: var(--text-secondary);
+}
+
+.ai-note:empty {
+  display: none;
+}
+
+.ai-more-btn {
+  display: block;
+  margin: 14px auto 0;
+  padding: 8px 22px;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s, color 0.2s;
+}
+
+.ai-more-btn:hover {
+  background: var(--accent);
+  color: #0B1220;
+}
+
+.ai-empty {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  padding: 14px 0;
+  text-align: center;
+}
+
+/* ---------- 卡片徽章 ---------- */
+.tag-new,
+.tag-updated {
+  font-size: 0.7rem;
+  padding: 2px 7px;
+}
+
+.tag-new {
+  background: rgba(167, 139, 250, 0.2);
+  color: #C4B5FD;
+}
+
+body.light .tag-new { color: #6D28D9; }
+
+.tag-updated {
+  background: rgba(52, 211, 153, 0.18);
+  color: #6EE7B7;
+}
+
+body.light .tag-updated { color: #047857; }
+
+/* ---------- 详情弹层中的最新动态 ---------- */
+.modal-news {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.modal-news li {
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+
+.modal-news li:last-child {
+  border-bottom: none;
+}
+
+.modal-news a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.modal-news a:hover {
+  text-decoration: underline;
+}
+
+.modal-news .news-date {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  margin-right: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.modal-news .news-tag {
+  font-size: 0.72rem;
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-right: 6px;
+  background: rgba(148, 163, 184, 0.18);
+  color: var(--text-secondary);
+}
+
+/* ---------- 首屏 AI 提示行 ---------- */
+.hero-ai-line {
+  margin-top: 14px;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
+.hero-ai-line b {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* ============================================================
+   视觉增强层（纯增量，不改动任何既有功能逻辑）
+   ============================================================ */
+
+/* ---------- 1. 分类配色体系：颜色由内容（竞赛类别）决定 ---------- */
+.card[data-cat="程序设计"]  { --cat: #22D3EE; --cat-soft: rgba(34, 211, 238, 0.16); }
+.card[data-cat="电子机械"]  { --cat: #FBBF24; --cat-soft: rgba(251, 191, 36, 0.16); }
+.card[data-cat="数理化基础"] { --cat: #34D399; --cat-soft: rgba(52, 211, 153, 0.16); }
+.card[data-cat="艺术设计"]  { --cat: #C084FC; --cat-soft: rgba(192, 132, 252, 0.16); }
+.card[data-cat="创新创业"]  { --cat: #FB7185; --cat-soft: rgba(251, 113, 133, 0.16); }
+.card[data-cat="人文社科"]  { --cat: #818CF8; --cat-soft: rgba(129, 140, 248, 0.16); }
+.card[data-cat="其他"]      { --cat: #94A3B8; --cat-soft: rgba(148, 163, 184, 0.16); }
+
+body.light .card[data-cat="程序设计"]  { --cat: #0891B2; }
+body.light .card[data-cat="电子机械"]  { --cat: #B45309; }
+body.light .card[data-cat="数理化基础"] { --cat: #047857; }
+body.light .card[data-cat="艺术设计"]  { --cat: #7E22CE; }
+body.light .card[data-cat="创新创业"]  { --cat: #BE123C; }
+body.light .card[data-cat="人文社科"]  { --cat: #4338CA; }
+body.light .card[data-cat="其他"]      { --cat: #475569; }
+
+/* 卡片左侧类别色条 */
+.card {
+  position: relative;
+  overflow: hidden;
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--cat, var(--accent));
+  opacity: 0.85;
+  transition: opacity 0.25s, width 0.25s;
+}
+
+.card:hover::before {
+  opacity: 1;
+  width: 5px;
+}
+
+.card:hover {
+  transform: translateY(-4px) !important;
+  border-color: var(--cat, var(--accent));
+  box-shadow: var(--shadow), 0 10px 26px -12px var(--cat, var(--accent));
+}
+
+/* 类别标签沿用卡片主色 */
+.card .tag-category {
+  background: var(--cat-soft, rgba(56, 189, 248, 0.15));
+  color: var(--cat, var(--accent));
+  border: 1px solid var(--cat-soft, var(--border));
+}
+
+/* ---------- 2. 首屏：标题流光 + 极光光晕 + 竞赛名浮标 ---------- */
+@keyframes heroShimmer {
+  0%   { background-position: 0% center; }
+  100% { background-position: 200% center; }
+}
+
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .hero h1 {
+    background-image: linear-gradient(100deg,
+      var(--text) 0%, var(--accent) 25%, var(--text) 45%,
+      var(--accent) 65%, var(--text) 85%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: heroShimmer 9s linear infinite;
+  }
+}
+
+@keyframes auroraDrift {
+  0%   { transform: translate(-60%, -55%) scale(1); }
+  50%  { transform: translate(-40%, -45%) scale(1.12); }
+  100% { transform: translate(-60%, -55%) scale(1); }
+}
+
+.hero::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 900px;
+  height: 900px;
+  max-width: 160vw;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 60%);
+  filter: blur(18px);
+  animation: auroraDrift 20s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+body.light .hero::after {
+  background: radial-gradient(circle, rgba(2, 132, 199, 0.14), transparent 60%);
+}
+
+/* 浮动的竞赛名标签 */
+.hero-chips {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes chipFloat {
+  0%   { transform: translateY(0) rotate(var(--rot, 0deg)); opacity: 0; }
+  10%  { opacity: var(--op, 0.5); }
+  90%  { opacity: var(--op, 0.5); }
+  100% { transform: translateY(-110vh) rotate(var(--rot, 0deg)); opacity: 0; }
+}
+
+.hero-chip {
+  position: absolute;
+  bottom: -40px;
+  left: var(--x, 10%);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  color: var(--accent);
+  border: 1px solid var(--border);
+  background: rgba(30, 41, 59, 0.5);
+  animation: chipFloat var(--dur, 22s) linear infinite;
+  animation-delay: var(--delay, 0s);
+}
+
+body.light .hero-chip {
+  background: rgba(255, 255, 255, 0.6);
+  color: var(--accent);
+}
+
+/* 首屏 CTA 按钮光晕呼吸 */
+@keyframes ctaGlow {
+  0%, 100% { box-shadow: 0 6px 16px -6px rgba(56, 189, 248, 0.55); }
+  50%      { box-shadow: 0 10px 26px -6px rgba(56, 189, 248, 0.9); }
+}
+
+.hero-btn {
+  animation: ctaGlow 3.4s ease-in-out infinite;
+}
+
+.hero-btn:hover {
+  animation-play-state: paused;
+}
+
+/* ---------- 3. 数据看板：图标 + 底部滑入色条 ---------- */
+.stat-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: var(--accent);
+  transition: width 0.4s ease;
+}
+
+.stat-card:hover::after {
+  width: 100%;
+}
+
+.stat-icon {
+  font-size: 1.35rem;
+  line-height: 1;
+  margin-bottom: 10px;
+  opacity: 0.9;
+}
+
+/* ---------- 4. 即将截止：紧急度进度条 ---------- */
+.upcoming-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.upcoming-bar {
+  margin-top: 10px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  overflow: hidden;
+}
+
+.upcoming-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 0.6s ease;
+}
+
+.upcoming-item.is-urgent .upcoming-bar i {
+  background: #F87171;
+  animation: urgentPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes urgentPulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.45; }
+}
+
+.upcoming-item.is-urgent {
+  border-color: rgba(248, 113, 113, 0.5);
+}
+
+/* ---------- 5. 状态徽章与 NEW 标记 ---------- */
+.status-badge.urgent {
+  animation: urgentPulse 1.8s ease-in-out infinite;
+  border-color: rgba(248, 113, 113, 0.7);
+}
+
+@keyframes newPulse {
+  0%   { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0.55); }
+  70%  { box-shadow: 0 0 0 6px rgba(167, 139, 250, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(167, 139, 250, 0); }
+}
+
+.tag-new {
+  animation: newPulse 2.4s ease-in-out infinite;
+}
+
+/* ---------- 6. AI 区块：呼吸指示灯 + 扫描线 ---------- */
+.ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ai-badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--active);
+  animation: livePulse 1.8s ease-in-out infinite;
+}
+
+@keyframes livePulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: 0.35; transform: scale(0.75); }
+}
+
+.ai-container {
+  position: relative;
+  overflow: hidden;
+}
+
+@keyframes scanSweep {
+  0%   { left: -35%; }
+  60%  { left: 105%; }
+  100% { left: 105%; }
+}
+
+.ai-container::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -35%;
+  width: 35%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation: scanSweep 7s ease-in-out infinite;
+  opacity: 0.75;
+}
+
+/* 更新流逐条揭示（仅在 JS 确认支持 IntersectionObserver 时启用） */
+.js-reveal .ai-feed-item {
+  opacity: 0;
+  transform: translateY(10px);
+}
+
+.js-reveal .ai-feed-item.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+/* 需与上面的 .in 规则同权重且靠后，否则悬停位移会被 transform:none 覆盖 */
+.ai-feed-item.in:hover,
+.ai-feed-item:hover {
+  transform: translateX(3px);
+  transition: transform 0.2s ease;
+}
+
+/* ---------- 7. 区块滚动揭示 ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+}
+
+.reveal.in {
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* ---------- 8. 顶部滚动进度条 ---------- */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), #A78BFA);
+  z-index: 1500;
+  pointer-events: none;
+  transition: transform 0.1s linear;
+}
+
+/* ---------- 9. 筛选栏吸顶阴影 + 导航当前位置高亮 ---------- */
+.filter-bar.stuck {
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.55);
+  border-bottom-color: var(--accent);
+}
+
+.nav-links a {
+  position: relative;
+  padding-bottom: 3px;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  background: var(--accent);
+  border-radius: 2px;
+  transition: width 0.25s ease;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+.nav-links a.active {
+  color: var(--accent);
+}
+
+/* ---------- 10. 详情按钮扫光 ---------- */
+.detail-btn {
+  position: relative;
+  overflow: hidden;
+}
+
+.detail-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transition: left 0.55s ease;
+}
+
+.detail-btn:hover::after {
+  left: 120%;
+}
+
+/* ---------- 11. 弹层入场动画 ---------- */
+@keyframes overlayIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: translateY(22px) scale(0.975); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.modal.active .modal-overlay {
+  animation: overlayIn 0.22s ease;
+}
+
+.modal.active .modal-content {
+  animation: modalIn 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+
+/* ---------- 12. 回到顶部按钮入场 ---------- */
+@keyframes bttIn {
+  from { opacity: 0; transform: translateY(12px) scale(0.85); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.back-to-top.show {
+  animation: bttIn 0.28s ease;
+}
+
+/* ---------- 13. 无障碍：尊重系统「减少动态效果」偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+
+  .hero-chips,
+  .hero::after,
+  .ai-container::after,
+  .scroll-progress {
+    display: none !important;
+  }
+
+  .js-reveal .ai-feed-item,
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部滚动进度条 -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ==================== 顶部导航栏 ==================== -->
+<header class="navbar">
+  <div class="nav-container">
+    <div class="nav-brand">南工科创竞赛导航</div>
+    <button class="nav-toggle" id="navToggle" aria-label="菜单">☰</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#hero" data-scroll>首页</a>
+      <a href="#ai-updates" data-scroll>每日更新</a>
+      <a href="#competition-list" data-scroll>全部竞赛</a>
+      <a href="#about" data-scroll>关于本站</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="切换深浅色">🌙</button>
+    </nav>
+  </div>
+</header>
+
+<!-- ==================== 首屏区 ==================== -->
+<section class="hero" id="hero">
+  <!-- 动态特效画布 -->
+  <canvas class="hero-canvas" id="heroEffectCanvas"></canvas>
+  <!-- 浮动竞赛名标签（由 JS 依据真实数据生成） -->
+  <div class="hero-chips" id="heroChips" aria-hidden="true"></div>
+  <!-- 原创署名 -->
+  <div class="hero-credit">dingyinpeng原创</div>
+  <div class="hero-content">
+    <h1>南工科创竞赛，一站导航</h1>
+    <p class="hero-subtitle">数据源自学生处等学校官方渠道，信息以学校官网为准</p>
+    <p class="hero-ai-line" id="heroAiLine"></p>
+    <button class="hero-btn" id="heroCta">查看正在报名的竞赛</button>
+  </div>
+</section>
+
+<!-- ==================== 数据看板 ==================== -->
+<section class="stats" id="stats">
+  <div class="stats-container">
+    <div class="stat-card">
+      <div class="stat-icon" aria-hidden="true">📚</div>
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">收录竞赛总数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" aria-hidden="true">🔥</div>
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">正在报名数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" aria-hidden="true">🏅</div>
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">国家级赛事数</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" aria-hidden="true">🤖</div>
+      <div class="stat-number" data-target="0">0</div>
+      <div class="stat-label">AI 近期更新</div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== 即将截止横条 ==================== -->
+<section class="upcoming">
+  <h2 class="section-title">即将截止</h2>
+  <div class="upcoming-track" id="upcomingTrack"></div>
+  <p class="upcoming-hint" id="upcomingHint" style="display:none;"></p>
+</section>
+
+<!-- ==================== AI 每日更新 ==================== -->
+<section class="ai-updates" id="ai-updates">
+  <div class="ai-container">
+    <div class="ai-head">
+      <div class="ai-title-wrap">
+        <h2 class="section-title">AI 每日更新</h2>
+        <span class="ai-badge">AUTO</span>
+      </div>
+      <div class="ai-meta" id="aiMeta">正在加载更新信息…</div>
+    </div>
+
+    <div class="ai-brief" id="aiBrief"></div>
+    <div class="ai-feed" id="aiFeed"></div>
+    <div class="ai-empty" id="aiEmpty" style="display:none;">暂无更新记录，下次自动更新后显示</div>
+    <button class="ai-more-btn" id="aiMoreBtn" style="display:none;">展开全部更新</button>
+  </div>
+</section>
+
+<!-- ==================== 竞赛列表区 ==================== -->
+<section class="list-section" id="competition-list">
+  <!-- 筛选区（滚动时吸顶） -->
+  <div class="filter-bar" id="filterBar">
+    <select id="levelFilter" aria-label="级别筛选">
+      <option value="全部">全部级别</option>
+      <option value="国赛">国赛</option>
+      <option value="省赛">省赛</option>
+      <option value="校赛">校赛</option>
+    </select>
+
+    <select id="categoryFilter" aria-label="类别筛选">
+      <option value="全部">全部类别</option>
+      <!-- 类别选项由 JS 自动去重生成 -->
+    </select>
+
+    <select id="statusFilter" aria-label="状态筛选">
+      <option value="全部">全部状态</option>
+      <option value="报名中">报名中</option>
+      <option value="即将截止">即将截止（7天内）</option>
+      <option value="待定">时间待定</option>
+      <option value="已结束">已结束</option>
+    </select>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="搜索竞赛名称或简称…" aria-label="搜索竞赛">
+
+    <label class="favorite-toggle">
+      <input type="checkbox" id="favOnly"> 只看收藏
+    </label>
+
+    <label class="favorite-toggle">
+      <input type="checkbox" id="aiOnly"> 只看近期更新
+    </label>
+
+    <select id="sortSelect" aria-label="排序方式">
+      <option value="default">报名中优先、截止日期升序</option>
+      <option value="name">按名称排序</option>
+    </select>
+  </div>
+
+  <div class="result-info" id="resultInfo">共找到 0 个竞赛</div>
+
+  <div class="cards-grid" id="cardsGrid"></div>
+
+  <!-- 空状态插画与文案 -->
+  <div class="empty-state" id="emptyState" style="display:none;">
+    <div class="empty-graphic"></div>
+    <p>没找到相关竞赛，换个筛选条件试试</p>
+  </div>
+</section>
+
+<!-- ==================== 关于本站 ==================== -->
+<section class="about" id="about">
+  <h2>关于本站</h2>
+  <p>我是南阳理工学院 2026 级新生丁银鹏。入学前找竞赛信息时发现，学校的竞赛通知散落在学生处、团委、招就处和各个学院的网站里，新生很难一次看全。所以我做了这个导航站：把官方渠道的竞赛信息整理到一起，按级别、类别、报名状态筛选。所有信息均来自学校公开发布的通知，如果大家发现遗漏或错误，欢迎告诉我。微信号：ding888dyp</p>
+  <p>建站初衷：为南工学子提供一站式科创竞赛信息导航，帮助大家快速找到适合自己的竞赛，减少信息差，提升备赛效率。</p>
+  <p>数据来源：学生处、教务处、团委等学校官方渠道公开发布的通知。</p>
+  <p>AI 更新机制：每日 07:45，AI 会自动检索南阳理工学院官网、各二级学院、教务处、招生就业处等渠道的新消息，筛出竞赛相关内容后写入本站——补充报名截止与学校通知链接、记录南工学子获奖成绩，遇到本站尚未收录的赛事会按同样的格式新建条目。所有由 AI 写入的内容都保留原文链接，可一键回溯核对。</p>
+  <p>本站信息更新日期：<span id="aboutUpdate">2026年8月24日</span></p>
+</section>
+
+<!-- ==================== 页脚 ==================== -->
+<footer>
+  <p>信息源自学校公开发布的通知，请以学校官网最新通知为准</p>
+  <p>© 2026 南工科创竞赛导航站</p>
+</footer>
+
+<!-- ==================== 回到顶部按钮 ==================== -->
+<button class="back-to-top" id="backToTop" aria-label="回到顶部">↑</button>
+
+<!-- ==================== 详情弹层 ==================== -->
+<div class="modal" id="modal">
+  <div class="modal-overlay" id="modalOverlay"></div>
+  <div class="modal-content" id="modalContent">
+    <!-- 弹层内容由 JS 动态填充 -->
+  </div>
+</div>
+
+<!-- 引入数据文件（用户已有，不需要我们写） -->
+<script src="data.js"></script>
+<!-- 引入 AI 每日更新数据（由 scripts/apply-updates.js 自动生成，缺失时页面照常工作） -->
+<script src="updates.js"></script>
+
+<!-- ==================== 全部 JS 逻辑 ==================== -->
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- 获取数据 ---------- */
+  // 兼容 data.js 未加载或格式异常的情况
+  var COMPETITIONS = window.COMPETITIONS || [];
+  if (!Array.isArray(COMPETITIONS)) {
+    COMPETITIONS = [];
+  }
+
+  /* ---------- 获取 AI 每日更新数据 ---------- */
+  var UPDATES = window.NYIST_COMP_UPDATES || null;
+  var AI_FEED = (UPDATES && Array.isArray(UPDATES.feed)) ? UPDATES.feed : [];
+  var AI_META = (UPDATES && UPDATES.meta) ? UPDATES.meta : {};
+
+  // 近 30 天内被 AI 更新过的竞赛名集合（用于「只看近期更新」筛选与徽章）
+  var RECENT_DAYS = 30;
+  var recentCutoff = (function () {
+    var d = new Date();
+    d.setDate(d.getDate() - RECENT_DAYS);
+    var p = function (n) { return String(n).padStart(2, '0'); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  })();
+
+  function isRecentlyUpdated(item) {
+    if (item.isNew) return true;
+    return !!(item.updatedAt && item.updatedAt >= recentCutoff);
+  }
+
+  /* ---------- 状态与常量 ---------- */
+  var state = {
+    level: '全部',
+    category: '全部',
+    status: '全部',
+    keyword: '',
+    favOnly: false,
+    aiOnly: false,
+    sort: 'default'
+  };
+
+  var FAV_KEY = 'nyist_comp_favorites_v1';
+  var THEME_KEY = 'nyist_theme';
+
+  /* ---------- 首屏动态特效相关变量 ---------- */
+  var heroCanvas = document.getElementById('heroEffectCanvas');
+  var heroCtx = heroCanvas ? heroCanvas.getContext('2d') : null;
+  var heroEffectAnimId = null;
+  var laserLines = [];
+  var petals = [];
+
+  /* ---------- 工具函数 ---------- */
+  // 安全获取字段，空值或 undefined 返回兜底文案
+  function getField(item, field, fallback) {
+    if (fallback === undefined) fallback = '未填写';
+    if (item && item[field] && String(item[field]).trim()) {
+      return String(item[field]).trim();
+    }
+    return fallback;
+  }
+
+  // 安全获取 URL，空值返回空字符串
+  function getUrl(item, field) {
+    if (item && item[field] && String(item[field]).trim()) {
+      return String(item[field]).trim();
+    }
+    return '';
+  }
+
+  // HTML 转义，防止 XSS
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  // 属性值转义，用于 data-name 等
+  function escapeAttr(str) {
+    return escapeHtml(str);
+  }
+
+  // 关键词高亮（大小写不敏感，安全转义后匹配）
+  function highlight(text, keyword) {
+    var safeText = escapeHtml(text);
+    if (!keyword) return safeText;
+    var safeKeyword = escapeHtml(keyword);
+    if (!safeKeyword) return safeText;
+    var lowerText = safeText.toLowerCase();
+    var lowerKeyword = safeKeyword.toLowerCase();
+    var result = '';
+    var lastIndex = 0;
+    var index = lowerText.indexOf(lowerKeyword, lastIndex);
+    while (index !== -1 && lowerKeyword) {
+      result += safeText.slice(lastIndex, index);
+      result += '<mark class="highlight">' + safeText.slice(index, index + safeKeyword.length) + '</mark>';
+      lastIndex = index + safeKeyword.length;
+      index = lowerText.indexOf(lowerKeyword, lastIndex);
+    }
+    result += safeText.slice(lastIndex);
+    return result;
+  }
+
+  /* ---------- 日期与状态计算 ---------- */
+  function parseDate(str) {
+    if (!str) return null;
+    var d = new Date(str + 'T00:00:00');
+    return isNaN(d.getTime()) ? null : d;
+  }
+
+  function todayStart() {
+    var d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  }
+
+  // 计算距离截止日期的天数；返回 null 表示日期无效或为空
+  function diffDays(dateStr) {
+    var d = parseDate(dateStr);
+    if (!d) return null;
+    return Math.ceil((d - todayStart()) / 86400000);
+  }
+
+  // 核心状态判定
+  function getStatus(item) {
+    var deadline = getField(item, 'deadline', '');
+    if (!deadline || deadline === '未填写') return '待定';
+    var diff = diffDays(deadline);
+    if (diff === null) return '待定';
+    if (diff < 0) return '已结束';
+    if (diff <= 7) return '即将截止';
+    return '报名中';
+  }
+
+  // 剩余天数，用于即将截止显示
+  function getRemainingDays(item) {
+    return diffDays(getField(item, 'deadline', ''));
+  }
+
+  /* ---------- 收藏相关 ---------- */
+  function getFavs() {
+    try {
+      var arr = JSON.parse(localStorage.getItem(FAV_KEY));
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveFavs(arr) {
+    localStorage.setItem(FAV_KEY, JSON.stringify(arr));
+  }
+
+  function isFav(name) {
+    return getFavs().indexOf(name) !== -1;
+  }
+
+  function toggleFav(name) {
+    var favs = getFavs();
+    var idx = favs.indexOf(name);
+    if (idx >= 0) {
+      favs.splice(idx, 1);
+    } else {
+      favs.push(name);
+    }
+    saveFavs(favs);
+    renderList();
+  }
+
+  /* ---------- 排序比较函数 ---------- */
+  // 默认：报名中优先、截止日期升序，空日期最后
+  function compareDeadline(a, b) {
+    var da = parseDate(getField(a, 'deadline', ''));
+    var db = parseDate(getField(b, 'deadline', ''));
+    if (da && !db) return -1;
+    if (!da && db) return 1;
+    if (!da && !db) return 0;
+    return da - db;
+  }
+
+  function defaultCompare(a, b) {
+    var rank = { '报名中': 0, '即将截止': 1, '待定': 2, '已结束': 3 };
+    var ra = rank[getStatus(a)] !== undefined ? rank[getStatus(a)] : 2;
+    var rb = rank[getStatus(b)] !== undefined ? rank[getStatus(b)] : 2;
+    if (ra !== rb) return ra - rb;
+    return compareDeadline(a, b);
+  }
+
+  /* ---------- 渲染统计看板 ---------- */
+  function initStats() {
+    var total = COMPETITIONS.length;
+    var activeCount = COMPETITIONS.filter(function (c) {
+      var s = getStatus(c);
+      return s === '报名中' || s === '即将截止';
+    }).length;
+    var nationalCount = COMPETITIONS.filter(function (c) {
+      return getField(c, 'level') === '国赛';
+    }).length;
+    var aiUpdatedCount = COMPETITIONS.filter(isRecentlyUpdated).length;
+
+    var nums = document.querySelectorAll('.stat-number');
+    var targets = [total, activeCount, nationalCount, aiUpdatedCount];
+    nums.forEach(function (el, i) {
+      el.setAttribute('data-target', targets[i] !== undefined ? targets[i] : 0);
+    });
+
+    var statsSection = document.getElementById('stats');
+    var animated = false;
+
+    function animateNumber(el, target) {
+      var duration = 1200; // 约 1.2 秒
+      var startTime = performance.now();
+      function update(now) {
+        var progress = Math.min((now - startTime) / duration, 1);
+        var value = Math.floor(progress * target);
+        el.textContent = value;
+        if (progress < 1) {
+          requestAnimationFrame(update);
+        } else {
+          el.textContent = target;
+        }
+      }
+      requestAnimationFrame(update);
+    }
+
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && !animated) {
+          animated = true;
+          nums.forEach(function (el) {
+            animateNumber(el, parseInt(el.getAttribute('data-target'), 10));
+          });
+          observer.disconnect();
+        }
+      }, { threshold: 0.3 });
+      observer.observe(statsSection);
+    } else {
+      // 不支持 IntersectionObserver 的极旧浏览器直接显示最终值
+      nums.forEach(function (el) {
+        el.textContent = el.getAttribute('data-target');
+      });
+    }
+  }
+
+  /* ---------- 渲染即将截止横条 ---------- */
+  function renderUpcoming() {
+    var track = document.getElementById('upcomingTrack');
+    // 取 deadline 有效且未过期（含今天）的前 3 条
+    var upcoming = COMPETITIONS.filter(function (c) {
+      var deadline = getField(c, 'deadline', '');
+      var diff = diffDays(deadline);
+      return diff !== null && diff >= 0;
+    }).sort(function (a, b) {
+      return diffDays(getField(a, 'deadline', '')) - diffDays(getField(b, 'deadline', ''));
+    }).slice(0, 3);
+
+    var hint = document.getElementById('upcomingHint');
+
+    if (upcoming.length === 0) {
+      track.innerHTML = '<div class="upcoming-empty">暂无即将截止的竞赛</div>';
+      if (hint) {
+        hint.innerHTML = '当前没有已公布截止时间的竞赛。<b>AI 每日更新</b>会持续从学校各渠道补全报名时间，有新的截止节点会自动出现在这里。';
+        hint.style.display = 'block';
+      }
+      return;
+    }
+
+    // 不足 3 条时说明原因，避免看起来像「网站没数据」
+    if (hint) {
+      if (upcoming.length < 3) {
+        hint.innerHTML = '目前仅 <b>' + upcoming.length + '</b> 项竞赛已公布截止时间。其余竞赛的报名时间学校尚未发布，' +
+          '<b>AI 每日更新</b>会持续跟踪补全。';
+        hint.style.display = 'block';
+      } else {
+        hint.style.display = 'none';
+      }
+    }
+
+    track.innerHTML = upcoming.map(function (item) {
+      var name = getField(item, 'name');
+      var deadline = getField(item, 'deadline', '');
+      var days = diffDays(deadline);
+      // 紧急度：以 30 天为满量程，剩余越少进度条越长、颜色越紧张
+      var pct = Math.max(6, Math.min(100, Math.round((1 - days / 30) * 100)));
+      var urgent = days <= 3 ? ' is-urgent' : '';
+      return '<div class="upcoming-item' + urgent + '">' +
+        '<div class="upcoming-name">' + escapeHtml(name) + '</div>' +
+        '<div class="upcoming-date">截止日期：' + escapeHtml(deadline) + '</div>' +
+        '<div class="upcoming-days">剩余 ' + days + ' 天</div>' +
+        '<div class="upcoming-bar"><i style="width:' + pct + '%"></i></div>' +
+      '</div>';
+    }).join('');
+  }
+
+  /* ---------- 渲染 AI 每日更新模块 ---------- */
+  var AI_FEED_LIMIT = 8;
+  var aiFeedExpanded = false;
+  var feedObserver = null;
+
+  function aiTypeClass(type) {
+    var map = {
+      '新增赛事': 'type-新增赛事',
+      '竞赛捷报': 'type-竞赛捷报',
+      '报名提醒': 'type-报名提醒',
+      '赛程提醒': 'type-赛程提醒',
+      '信息更新': 'type-信息更新'
+    };
+    return map[type] || 'type-信息更新';
+  }
+
+  function aiShortDate(dateStr) {
+    var s = String(dateStr || '');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.slice(5).replace('-', '/');
+    if (/^\d{4}-\d{2}$/.test(s)) return s.slice(5) + '月';
+    if (/^\d{4}$/.test(s)) return s;
+    return '—';
+  }
+
+  function renderAiUpdates() {
+    var metaEl = document.getElementById('aiMeta');
+    var briefEl = document.getElementById('aiBrief');
+    var feedEl = document.getElementById('aiFeed');
+    var emptyEl = document.getElementById('aiEmpty');
+    var moreBtn = document.getElementById('aiMoreBtn');
+    if (!metaEl || !feedEl) return;
+
+    // 顶部元信息
+    var parts = [];
+    if (AI_META.updatedAt) parts.push('最近更新 <b>' + escapeHtml(AI_META.updatedAt) + '</b>');
+    if (AI_META.nextRun) parts.push('下次自动更新 ' + escapeHtml(AI_META.nextRun));
+    if (AI_FEED.length) parts.push('累计 ' + AI_FEED.length + ' 条动态');
+    if (AI_META.knowledgeBase) parts.push('情报源：' + escapeHtml(AI_META.knowledgeBase));
+    metaEl.innerHTML = parts.length ? parts.join('　·　') : '尚未接入 AI 更新数据';
+
+    // 今日要点
+    var brief = (UPDATES && Array.isArray(UPDATES.brief)) ? UPDATES.brief : [];
+    briefEl.innerHTML = brief.map(function (b) {
+      return '<div class="ai-brief-item">' + escapeHtml(b) + '</div>';
+    }).join('');
+
+    // 更新流
+    if (!AI_FEED.length) {
+      feedEl.innerHTML = '';
+      emptyEl.style.display = 'block';
+      moreBtn.style.display = 'none';
+      return;
+    }
+    emptyEl.style.display = 'none';
+
+    var showAll = aiFeedExpanded || AI_FEED.length <= AI_FEED_LIMIT;
+    var list = showAll ? AI_FEED : AI_FEED.slice(0, AI_FEED_LIMIT);
+
+    feedEl.innerHTML = list.map(function (f) {
+      var titleHtml = f.url
+        ? '<a class="ai-feed-title" href="' + escapeAttr(f.url) + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(f.title) + '</a>'
+        : '<span class="ai-feed-title">' + escapeHtml(f.title) + '</span>';
+
+      var compHtml = f.name
+        ? '<span class="ai-comp" data-ai-name="' + escapeAttr(f.name) + '">' + escapeHtml(f.name) + '</span>'
+        : '';
+
+      return '<div class="ai-feed-item ' + aiTypeClass(f.type) + '">' +
+        '<div class="ai-date">' + escapeHtml(aiShortDate(f.date)) + '</div>' +
+        '<div class="ai-dot"></div>' +
+        '<div class="ai-body">' +
+          '<div class="ai-line"><span class="ai-type">' + escapeHtml(f.type || '信息更新') + '</span>' + titleHtml + '</div>' +
+          '<div class="ai-sub">' + compHtml +
+            '<span class="ai-note">' + escapeHtml(f.note || '') + '</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    if (AI_FEED.length > AI_FEED_LIMIT) {
+      moreBtn.style.display = 'block';
+      moreBtn.textContent = aiFeedExpanded ? '收起' : '展开全部 ' + AI_FEED.length + ' 条更新';
+    } else {
+      moreBtn.style.display = 'none';
+    }
+
+    // 重新渲染后要让新节点重新进入观察，否则会停在隐藏状态
+    observeFeedItems(feedObserver);
+  }
+
+  function bindAiEvents() {
+    var feedEl = document.getElementById('aiFeed');
+    var moreBtn = document.getElementById('aiMoreBtn');
+    if (feedEl) {
+      // 点击更新流中的竞赛名 → 打开该竞赛详情
+      feedEl.addEventListener('click', function (e) {
+        var comp = e.target.closest('.ai-comp');
+        if (comp) {
+          var name = comp.getAttribute('data-ai-name');
+          var hit = COMPETITIONS.some(function (c) { return getField(c, 'name') === name; });
+          if (hit) openModal(name);
+        }
+      });
+    }
+    if (moreBtn) {
+      moreBtn.addEventListener('click', function () {
+        aiFeedExpanded = !aiFeedExpanded;
+        renderAiUpdates();
+      });
+    }
+  }
+
+  /* ---------- 首屏浮动竞赛名标签 ---------- */
+  function renderHeroChips() {
+    var box = document.getElementById('heroChips');
+    if (!box || !COMPETITIONS.length) return;
+    // 系统开启「减少动态效果」时不渲染，避免干扰阅读
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var pool = COMPETITIONS.slice().sort(function () {
+      return Math.random() - 0.5;
+    }).slice(0, 12);
+
+    box.innerHTML = pool.map(function (c) {
+      var name = getField(c, 'name');
+      // 名称过长时截断，保证浮标尺寸一致
+      var short = name.length > 14 ? name.slice(0, 13) + '…' : name;
+      var left = Math.round(Math.random() * 88 + 2);
+      var dur = Math.round(Math.random() * 14 + 18);
+      var delay = Math.round(Math.random() * 18);
+      var rot = Math.round(Math.random() * 10 - 5);
+      var op = (Math.random() * 0.3 + 0.28).toFixed(2);
+      return '<span class="hero-chip" style="--x:' + left + '%;--dur:' + dur + 's;--delay:' +
+        delay + 's;--rot:' + rot + 'deg;--op:' + op + '">' + escapeHtml(short) + '</span>';
+    }).join('');
+  }
+
+  /* ---------- 滚动相关动效：进度条 / 吸顶阴影 / 导航高亮 / 区块揭示 ---------- */
+  var revealTargets = [];
+  var revealWorked = false;
+
+  function initReveal() {
+    if (!('IntersectionObserver' in window)) return null;
+    var feed = document.getElementById('aiFeed');
+    if (feed) feed.classList.add('js-reveal');
+    feedObserver = null;
+
+    ['.ai-updates', '.about'].forEach(function (sel) {
+      var el = document.querySelector(sel);
+      if (el) {
+        el.classList.add('reveal');
+        revealTargets.push(el);
+      }
+    });
+
+    try {
+      feedObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            revealWorked = true;
+            en.target.classList.add('in');
+          }
+        });
+      }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+      return feedObserver;
+    } catch (e) {
+      // 观察器创建失败时立即显示，绝不让内容停留在隐藏状态
+      revealTargets.forEach(function (el) { el.classList.remove('reveal'); });
+      if (feed) feed.classList.remove('js-reveal');
+      feedObserver = null;
+      return null;
+    }
+  }
+
+  function observeFeedItems(observer) {
+    if (!observer) return;
+    var items = document.querySelectorAll('#aiFeed .ai-feed-item');
+    Array.prototype.forEach.call(items, function (el, i) {
+      el.style.transitionDelay = Math.min(i, 8) * 45 + 'ms';
+      observer.observe(el);
+    });
+  }
+
+  function initScrollFx(observer) {
+    var bar = document.getElementById('scrollProgress');
+    var filterBar = document.getElementById('filterBar');
+    var navLinks = document.querySelectorAll('.nav-links a[data-scroll]');
+    var sections = ['hero', 'ai-updates', 'competition-list', 'about'];
+    var ticking = false;
+
+    function update() {
+      ticking = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var y = window.scrollY || doc.scrollTop || 0;
+
+      if (bar) {
+        bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, y / max) : 0) + ')';
+      }
+
+      if (filterBar) {
+        var rect = filterBar.getBoundingClientRect();
+        filterBar.classList.toggle('stuck', rect.top <= 61);
+      }
+
+      // 导航高亮：取当前视口内最靠上的区块
+      var currentId = '';
+      sections.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        if (el.getBoundingClientRect().top <= 120) currentId = id;
+      });
+      Array.prototype.forEach.call(navLinks, function (a) {
+        var href = a.getAttribute('href') || '';
+        a.classList.toggle('active', currentId !== '' && href === '#' + currentId);
+      });
+    }
+
+    function onScroll() {
+      if (!ticking) {
+        ticking = true;
+        window.requestAnimationFrame(update);
+      }
+    }
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    update();
+
+    if (observer) {
+      revealTargets.forEach(function (el) { observer.observe(el); });
+      observeFeedItems(observer);
+    }
+
+    // 兜底：1.5 秒后若观察器一次都没触发过（环境不支持或被禁用），
+    // 说明逐条揭示不可用，此时强制显示全部内容，绝不让信息停在隐藏态。
+    window.setTimeout(function () {
+      if (revealWorked) return;
+      revealTargets.forEach(function (el) { el.classList.add('in'); });
+      var feed = document.getElementById('aiFeed');
+      if (feed) feed.classList.remove('js-reveal');
+    }, 1500);
+  }
+
+  function renderAiHeroLine() {
+    var el = document.getElementById('heroAiLine');
+    var aboutEl = document.getElementById('aboutUpdate');
+    if (!AI_META.updatedAt) {
+      if (el) el.textContent = '';
+      return;
+    }
+    var text = '🤖 AI 每日更新 · 最近更新 ' + AI_META.updatedAt;
+    if (AI_META.addedCount) text += ' · 新增 ' + AI_META.addedCount + ' 项赛事';
+    if (AI_META.updatedCount) text += ' · 更新 ' + AI_META.updatedCount + ' 项';
+    if (el) el.innerHTML = escapeHtml(text);
+    if (aboutEl) {
+      aboutEl.textContent = AI_META.updatedAt.slice(0, 10).replace(/(\d{4})-(\d{2})-(\d{2})/, '$1年$2月$3日');
+    }
+  }
+
+  /* ---------- 渲染列表卡片 ---------- */
+  function renderList() {
+    var keyword = state.keyword.toLowerCase().trim();
+
+    // 根据筛选条件过滤
+    var filtered = COMPETITIONS.filter(function (item) {
+      var level = getField(item, 'level');
+      var category = getField(item, 'category', '未填写');
+      var status = getStatus(item);
+
+      if (state.level !== '全部' && level !== state.level) return false;
+      if (state.category !== '全部' && category !== state.category) return false;
+      if (state.status !== '全部' && status !== state.status) return false;
+
+      if (state.favOnly && !isFav(getField(item, 'name'))) return false;
+      if (state.aiOnly && !isRecentlyUpdated(item)) return false;
+
+      if (keyword) {
+        var name = getField(item, 'name').toLowerCase();
+        var alias = getField(item, 'alias', '').toLowerCase();
+        if (name.indexOf(keyword) === -1 && alias.indexOf(keyword) === -1) return false;
+      }
+
+      return true;
+    });
+
+    // 排序
+    if (state.sort === 'name') {
+      filtered.sort(function (a, b) {
+        return getField(a, 'name').localeCompare(getField(b, 'name'), 'zh-Hans-CN');
+      });
+    } else {
+      filtered.sort(defaultCompare);
+    }
+
+    var grid = document.getElementById('cardsGrid');
+    var emptyState = document.getElementById('emptyState');
+    var resultInfo = document.getElementById('resultInfo');
+
+    resultInfo.textContent = '共找到 ' + filtered.length + ' 个竞赛';
+
+    if (filtered.length === 0) {
+      grid.innerHTML = '';
+      emptyState.style.display = 'block';
+      return;
+    }
+
+    emptyState.style.display = 'none';
+
+    // 生成卡片 HTML，每张卡片延迟 50ms 错开淡入
+    grid.innerHTML = filtered.map(function (item, index) {
+      return createCardHTML(item, index, keyword);
+    }).join('');
+  }
+
+  function createCardHTML(item, index, keyword) {
+    var name = getField(item, 'name');
+    var alias = getField(item, 'alias', '');
+    var level = getField(item, 'level');
+    var category = getField(item, 'category', '未填写');
+    var status = getStatus(item);
+    var deadline = getField(item, 'deadline', '');
+    var dept = getField(item, 'schoolDept');
+    var remaining = getRemainingDays(item);
+
+    // 级别标签 class
+    var levelClass = 'tag-level-school';
+    if (level === '国赛') levelClass = 'tag-level-national';
+    else if (level === '省赛') levelClass = 'tag-level-province';
+
+    // 状态徽章 class 与文字；剩余 ≤3 天追加 urgent 以做呼吸提示
+    var statusClass = 'status-pending';
+    var statusText = '时间待定';
+    if (status === '报名中') {
+      statusClass = 'status-active';
+      statusText = '报名中';
+    } else if (status === '即将截止') {
+      statusClass = 'status-warning';
+      if (remaining !== null && remaining <= 3) statusClass += ' urgent';
+      statusText = remaining !== null ? '即将截止·剩余' + remaining + '天' : '即将截止';
+    } else if (status === '已结束') {
+      statusClass = 'status-ended';
+      statusText = '已结束';
+    }
+
+    var favActive = isFav(name) ? 'active' : '';
+    var favIcon = isFav(name) ? '★' : '☆';
+
+    // 别名部分（如果有）
+    var aliasHtml = alias ? '<div class="card-alias">简称：' + highlight(alias, keyword) + '</div>' : '';
+
+    // 入场动画只对首屏可见的前若干张做错开，避免 100+ 张卡片尾部等待过久
+    var delay = Math.min(index, 12) * 40;
+
+    return '<div class="card" data-cat="' + escapeAttr(category) + '" style="animation-delay:' + delay + 'ms">' +
+      '<div class="card-header">' +
+        '<h3 class="card-name">' + highlight(name, keyword) + '</h3>' +
+        '<button class="fav-btn ' + favActive + '" data-name="' + escapeAttr(name) + '" aria-label="收藏">' + favIcon + '</button>' +
+      '</div>' +
+      aliasHtml +
+      '<div class="card-tags">' +
+        '<span class="tag ' + levelClass + '">' + escapeHtml(level) + '</span>' +
+        '<span class="tag tag-category">' + escapeHtml(category) + '</span>' +
+        '<span class="status-badge ' + statusClass + '">' + escapeHtml(statusText) + '</span>' +
+        (item.isNew ? '<span class="tag tag-new">NEW</span>' : '') +
+        (item.isNew ? '' : (isRecentlyUpdated(item) ? '<span class="tag tag-updated">已更新</span>' : '')) +
+      '</div>' +
+      '<div class="card-meta">' +
+        '<div><span class="meta-label">截止日期：</span>' + (deadline ? escapeHtml(deadline) : '时间待定') + '</div>' +
+        '<div><span class="meta-label">校内组织：</span>' + escapeHtml(dept) + '</div>' +
+      '</div>' +
+      '<button class="detail-btn" data-name="' + escapeAttr(name) + '">查看详情</button>' +
+    '</div>';
+  }
+
+  /* ---------- 详情弹层 ---------- */
+  function openModal(name) {
+    var item = null;
+    for (var i = 0; i < COMPETITIONS.length; i++) {
+      if (getField(COMPETITIONS[i], 'name') === name) {
+        item = COMPETITIONS[i];
+        break;
+      }
+    }
+    if (!item) return;
+
+    var organizer = getField(item, 'organizer');
+    var schoolDept = getField(item, 'schoolDept');
+    var target = getField(item, 'target');
+    var teamSize = getField(item, 'teamSize');
+    var deadline = getField(item, 'deadline', '');
+    var history = getField(item, 'nyistHistory', '');
+    var website = getUrl(item, 'website');
+    var schoolNotice = getUrl(item, 'schoolNotice');
+
+    var html = '<button class="modal-close" id="modalCloseBtn" aria-label="关闭">×</button>';
+    html += '<h2 class="modal-title">' + escapeHtml(getField(item, 'name')) + '</h2>';
+
+    html += '<div class="info-section"><h3>基本信息</h3>';
+    html += '<div class="info-row"><span class="info-label">主办单位</span><span class="info-value">' + escapeHtml(organizer) + '</span></div>';
+    html += '<div class="info-row"><span class="info-label">校内组织</span><span class="info-value">' + escapeHtml(schoolDept) + '</span></div>';
+    html += '<div class="info-row"><span class="info-label">参赛对象</span><span class="info-value">' + escapeHtml(target) + '</span></div>';
+    html += '<div class="info-row"><span class="info-label">组队要求</span><span class="info-value">' + escapeHtml(teamSize) + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="info-section"><h3>时间节点</h3>';
+    html += '<div class="info-row"><span class="info-label">报名截止</span><span class="info-value">' + (deadline ? escapeHtml(deadline) : '时间待定') + '</span></div>';
+    html += '</div>';
+
+    // AI 每日更新抓取到的最新动态（无数据时不显示该区块）
+    var newsList = Array.isArray(item.latestNews) ? item.latestNews : [];
+    if (newsList.length) {
+      html += '<div class="info-section"><h3>最新动态（AI 每日更新）</h3><ul class="modal-news">';
+      newsList.forEach(function (n) {
+        var tag = n.tag ? '<span class="news-tag">' + escapeHtml(n.tag) + '</span>' : '';
+        var date = n.date ? '<span class="news-date">' + escapeHtml(n.date) + '</span>' : '';
+        var link = n.url
+          ? '<a href="' + escapeAttr(n.url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(n.title) + '</a>'
+          : escapeHtml(n.title);
+        html += '<li>' + date + tag + link + '</li>';
+      });
+      html += '</ul></div>';
+    }
+
+    // 南工往届成绩为空则不显示该区块
+    if (history && history !== '未填写') {
+      html += '<div class="info-section"><h3>南工往届成绩</h3><p>' + escapeHtml(history) + '</p></div>';
+    }
+
+    // 相关链接，链接为空则隐藏对应按钮
+    if (website || schoolNotice) {
+      html += '<div class="modal-links">';
+      if (website) {
+        html += '<a href="' + escapeAttr(website) + '" target="_blank" rel="noopener noreferrer" class="btn">竞赛官网</a>';
+      }
+      if (schoolNotice) {
+        html += '<a href="' + escapeAttr(schoolNotice) + '" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">学校通知</a>';
+      }
+      html += '</div>';
+    }
+
+    var modal = document.getElementById('modal');
+    var modalContent = document.getElementById('modalContent');
+    modalContent.innerHTML = html;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+
+    // 关闭按钮
+    var closeBtn = document.getElementById('modalCloseBtn');
+    if (closeBtn) {
+      closeBtn.addEventListener('click', closeModal);
+    }
+  }
+
+  function closeModal() {
+    var modal = document.getElementById('modal');
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- 主题切换 ---------- */
+  function setTheme(theme) {
+    var themeToggle = document.getElementById('themeToggle');
+    if (theme === 'light') {
+      document.body.classList.add('light');
+      themeToggle.textContent = '☀️';
+      localStorage.setItem(THEME_KEY, 'light');
+    } else {
+      document.body.classList.remove('light');
+      themeToggle.textContent = '🌙';
+      localStorage.setItem(THEME_KEY, 'dark');
+    }
+    // 更新首屏特效
+    startHeroEffect(theme);
+  }
+
+  function initTheme() {
+    var saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light') {
+      setTheme('light');
+    } else {
+      setTheme('dark');
+    }
+  }
+
+  /* ---------- 首屏动态特效实现 ---------- */
+  function resizeHeroCanvas() {
+    var hero = document.querySelector('.hero');
+    if (hero && heroCanvas) {
+      heroCanvas.width = hero.clientWidth;
+      heroCanvas.height = hero.clientHeight;
+    }
+  }
+
+  function initHeroParticles(theme) {
+    laserLines = [];
+    petals = [];
+    if (!heroCanvas) return;
+    var w = heroCanvas.width || 0;
+    var h = heroCanvas.height || 0;
+
+    if (theme === 'dark') {
+      // 激光线条
+      for (var i = 0; i < 5; i++) {
+        laserLines.push({
+          x: Math.random() * w - 200,
+          y: Math.random() * h,
+          speed: 1 + Math.random() * 2,
+          length: 120 + Math.random() * 180,
+          alpha: 0.18 + Math.random() * 0.35
+        });
+      }
+    } else {
+      // 樱花花瓣
+      for (var j = 0; j < 18; j++) {
+        petals.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          size: 6 + Math.random() * 8,
+          speedY: 0.5 + Math.random() * 1.2,
+          speedX: -0.3 + Math.random() * 0.6,
+          rotation: Math.random() * Math.PI,
+          rotSpeed: 0.005 + Math.random() * 0.02,
+          alpha: 0.4 + Math.random() * 0.4
+        });
+      }
+    }
+  }
+
+  function darkLaserLoop() {
+    if (!heroCtx || !heroCanvas) return;
+    var w = heroCanvas.width;
+    var h = heroCanvas.height;
+    heroCtx.clearRect(0, 0, w, h);
+
+    for (var i = 0; i < laserLines.length; i++) {
+      var l = laserLines[i];
+      l.x += l.speed;
+      if (l.x > w + 100) {
+        l.x = -l.length - 100;
+        l.y = Math.random() * h;
+      }
+
+      var grad = heroCtx.createLinearGradient(l.x, l.y, l.x + l.length, l.y);
+      grad.addColorStop(0, 'rgba(56,189,248,0)');
+      grad.addColorStop(0.5, 'rgba(56,189,248,' + l.alpha + ')');
+      grad.addColorStop(1, 'rgba(56,189,248,0)');
+
+      heroCtx.strokeStyle = grad;
+      heroCtx.lineWidth = 2;
+      heroCtx.shadowColor = 'rgba(56,189,248,0.6)';
+      heroCtx.shadowBlur = 8;
+      heroCtx.beginPath();
+      heroCtx.moveTo(l.x, l.y);
+      heroCtx.lineTo(l.x + l.length, l.y);
+      heroCtx.stroke();
+    }
+
+    heroEffectAnimId = requestAnimationFrame(darkLaserLoop);
+  }
+
+  function lightPetalLoop() {
+    if (!heroCtx || !heroCanvas) return;
+    var w = heroCanvas.width;
+    var h = heroCanvas.height;
+    heroCtx.clearRect(0, 0, w, h);
+
+    for (var i = 0; i < petals.length; i++) {
+      var p = petals[i];
+      p.y += p.speedY;
+      p.x += p.speedX;
+      p.rotation += p.rotSpeed;
+
+      if (p.y > h + 20) {
+        p.y = -20;
+        p.x = Math.random() * w;
+      }
+      if (p.x < -20) p.x = w + 20;
+      if (p.x > w + 20) p.x = -20;
+
+      heroCtx.save();
+      heroCtx.translate(p.x, p.y);
+      heroCtx.rotate(p.rotation);
+      heroCtx.scale(1, 0.6);
+      heroCtx.fillStyle = 'rgba(255,183,197,' + p.alpha + ')';
+      heroCtx.beginPath();
+      heroCtx.ellipse(0, 0, p.size / 2, p.size / 2, 0, 0, Math.PI * 2);
+      heroCtx.fill();
+      heroCtx.restore();
+    }
+
+    heroEffectAnimId = requestAnimationFrame(lightPetalLoop);
+  }
+
+  function startHeroEffect(theme) {
+    if (!heroCtx) return;
+    if (heroEffectAnimId) cancelAnimationFrame(heroEffectAnimId);
+
+    resizeHeroCanvas();
+    initHeroParticles(theme);
+
+    if (theme === 'light') {
+      heroEffectAnimId = requestAnimationFrame(lightPetalLoop);
+    } else {
+      heroEffectAnimId = requestAnimationFrame(darkLaserLoop);
+    }
+  }
+
+  // 窗口尺寸改变时重新适配特效
+  window.addEventListener('resize', function () {
+    var currentTheme = document.body.classList.contains('light') ? 'light' : 'dark';
+    startHeroEffect(currentTheme);
+  });
+
+  /* ---------- 生成类别下拉选项（自动去重） ---------- */
+  function initCategoryFilter() {
+    var categories = COMPETITIONS.map(function (c) {
+      return getField(c, 'category', '未填写');
+    });
+    // 去重
+    var unique = [];
+    categories.forEach(function (c) {
+      if (unique.indexOf(c) === -1) unique.push(c);
+    });
+    // 保持原始顺序，也可排序
+    unique.sort(function (a, b) {
+      return a.localeCompare(b, 'zh-Hans-CN');
+    });
+
+    var sel = document.getElementById('categoryFilter');
+    unique.forEach(function (c) {
+      var opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
+  }
+
+  /* ---------- 绑定筛选事件 ---------- */
+  function bindFilterEvents() {
+    document.getElementById('levelFilter').addEventListener('change', function () {
+      state.level = this.value;
+      renderList();
+    });
+
+    document.getElementById('categoryFilter').addEventListener('change', function () {
+      state.category = this.value;
+      renderList();
+    });
+
+    document.getElementById('statusFilter').addEventListener('change', function () {
+      state.status = this.value;
+      renderList();
+    });
+
+    // 搜索框做 120ms 防抖：129 张卡片逐字符重绘会明显卡顿
+    var searchTimer = null;
+    document.getElementById('searchInput').addEventListener('input', function () {
+      var value = this.value;
+      if (searchTimer) window.clearTimeout(searchTimer);
+      searchTimer = window.setTimeout(function () {
+        state.keyword = value;
+        renderList();
+      }, 120);
+    });
+
+    document.getElementById('favOnly').addEventListener('change', function () {
+      state.favOnly = this.checked;
+      renderList();
+    });
+
+    var aiOnly = document.getElementById('aiOnly');
+    if (aiOnly) {
+      aiOnly.addEventListener('change', function () {
+        state.aiOnly = this.checked;
+        renderList();
+      });
+    }
+
+    document.getElementById('sortSelect').addEventListener('change', function () {
+      state.sort = this.value;
+      renderList();
+    });
+  }
+
+  /* ---------- 事件委托：收藏与详情按钮 ---------- */
+  function bindCardEvents() {
+    var grid = document.getElementById('cardsGrid');
+    grid.addEventListener('click', function (e) {
+      var favBtn = e.target.closest('.fav-btn');
+      if (favBtn) {
+        e.preventDefault();
+        var name = favBtn.getAttribute('data-name');
+        toggleFav(name);
+        return;
+      }
+
+      var detailBtn = e.target.closest('.detail-btn');
+      if (detailBtn) {
+        var detailName = detailBtn.getAttribute('data-name');
+        openModal(detailName);
+      }
+    });
+  }
+
+  /* ---------- 首屏 CTA 按钮 ---------- */
+  function bindHeroCta() {
+    document.getElementById('heroCta').addEventListener('click', function () {
+      var statusFilter = document.getElementById('statusFilter');
+      // 若当前没有正在报名的竞赛，就不要筛出空列表，直接带到列表区
+      var hasActive = COMPETITIONS.some(function (c) {
+        return getStatus(c) === '报名中';
+      });
+      if (hasActive) {
+        state.status = '报名中';
+        statusFilter.value = '报名中';
+      } else {
+        state.status = '全部';
+        statusFilter.value = '全部';
+      }
+      renderList();
+      document.getElementById('competition-list').scrollIntoView({ behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- 导航汉堡菜单 ---------- */
+  function bindNavToggle() {
+    var navToggle = document.getElementById('navToggle');
+    var navLinks = document.getElementById('navLinks');
+    navToggle.addEventListener('click', function () {
+      navLinks.classList.toggle('active');
+    });
+
+    // 点击导航链接后关闭移动端菜单
+    var links = navLinks.querySelectorAll('a');
+    links.forEach(function (link) {
+      link.addEventListener('click', function () {
+        navLinks.classList.remove('active');
+      });
+    });
+  }
+
+  /* ---------- 回到顶部按钮 ---------- */
+  function bindBackToTop() {
+    var backBtn = document.getElementById('backToTop');
+    window.addEventListener('scroll', function () {
+      if (window.scrollY > 300) {
+        backBtn.classList.add('show');
+      } else {
+        backBtn.classList.remove('show');
+      }
+    });
+    backBtn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+
+  /* ---------- 详情弹层遮罩与 ESC 关闭 ---------- */
+  function bindModalEvents() {
+    var overlay = document.getElementById('modalOverlay');
+    overlay.addEventListener('click', closeModal);
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        closeModal();
+      }
+    });
+  }
+
+  /* ---------- 初始化所有功能 ---------- */
+  function init() {
+    // 主题初始化（会触发首屏特效）
+    initTheme();
+
+    // 生成类别下拉
+    initCategoryFilter();
+
+    // 渲染各区域
+    initStats();
+    renderUpcoming();
+    renderHeroChips();
+    renderAiUpdates();
+    renderAiHeroLine();
+    renderList();
+
+    // 绑定事件
+    bindFilterEvents();
+    bindCardEvents();
+    bindHeroCta();
+    bindNavToggle();
+    bindBackToTop();
+    bindModalEvents();
+    bindAiEvents();
+
+    // 滚动动效：进度条、吸顶阴影、导航高亮、区块揭示
+    initScrollFx(initReveal());
+
+    // 主题切换按钮
+    document.getElementById('themeToggle').addEventListener('click', function () {
+      if (document.body.classList.contains('light')) {
+        setTheme('dark');
+      } else {
+        setTheme('light');
+      }
+    });
+  }
+
+  // DOM 已就绪，开始初始化
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+</body>
+</html>
