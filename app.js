@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s), q=$('input'), dlg=$('dialog')
 const c=window.COMPETITIONS,n=window.NYIST_DATA,u=window.NYIST_COMP_UPDATES
 for(const a of window.DAILY.items){
  if(!n.items.some(x=>x.url===a.url||x.title===a.title))n.items.push(a)
+ if(!a.name&&a.title.includes('三色鸽杯')&&a.title.includes('新零售'))a.name='南阳理工学院新零售营销策划大赛'
  if(a.name&&!u.feed.some(x=>x.url===a.url))u.feed.push({...a,type:'校内消息'})
 }
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;')
@@ -88,7 +89,7 @@ function init(){
  $('h1').textContent=({home:'南工科创竞赛库',news:'校园消息库',saved:'我的竞赛收藏',sources:'校内信息来源'})[tab]
  document.title=$('h1').textContent+' · 南工导航'
  q.placeholder=info?(tab==='sources'?'搜索部门、网站或微信号':'搜索标题、摘要或发布部门'):'搜索赛事、别名、专业或校内部门'
- $('#stamp').textContent=(tab==='news'?'最新收录 '+news[0].date:'校内资料 '+(info?n:u).meta.updatedAt.slice(0,10))+'　'+(tab==='saved'?'收藏仅保存在当前浏览器':info?'请以原文为准':'按最近动态排序，历史通知仅供参考')
+ $('#stamp').textContent=(tab==='news'?'最新收录 '+news[0].date:'校园消息更新至 '+news[0].date)+'　'+(tab==='saved'?'收藏仅保存在当前浏览器':info?'请以原文为准':'按最近动态排序，历史通知仅供参考')
  q.value=coverage=level='';proof=false;filter='全部';limit=12;render();scrollTo(0,0)
 }
 document.onclick=e=>{
@@ -117,6 +118,7 @@ $('#list').onpointermove=e=>{
  if(a){const b=a.getBoundingClientRect();a.style.setProperty('--x',e.clientX-b.left+'px');a.style.setProperty('--y',e.clientY-b.top+'px')}
 }
 init()
+
 
 
 

@@ -17,6 +17,10 @@ window.RECORDS={
     "赛事网站": [
       "https://www.tiaozhanbei.net/",
       "https://jsjx.cczu.edu.cn/2026/1105/c21178a424904/page.htm"
+    ],
+    "组队方式": [
+      "第二十届所引通知 · 团队成员上限 10 人，个人作品另有要求",
+      "https://sft.sdu.edu.cn/info/1019/2390.htm"
     ]
   },
   "“挑战杯”中国大学生创业计划竞赛": {
@@ -69,6 +73,10 @@ window.RECORDS={
     "参赛对象": [
       "全日制本科生",
       "https://fund.ujn.edu.cn/info/1031/94391.htm"
+    ],
+    "组队方式": [
+      "该通知允许至多 2 名指导教师",
+      "https://jxkyb.hebuet.edu.cn/info/1049/11693.htm"
     ]
   },
   "中国大学生医学技术技能大赛": {
@@ -83,6 +91,10 @@ window.RECORDS={
     "参赛对象": [
       "本科生",
       "https://med.cczu.edu.cn/2026/0409/c18739a413101/page.htm"
+    ],
+    "组队方式": [
+      "所引赛项为 3 名正式队员",
+      "https://cxcy.cczu.edu.cn/2023/1101/c6908a344505/page.htm"
     ]
   },
   "全国大学生机械创新设计大赛": {
@@ -217,6 +229,10 @@ window.RECORDS={
     "参赛对象": [
       "含在读学生、青年设计师",
       "https://www.hualixy.edu.cn/xwzx/tzgg3__xwzx/tzgg/content_84399"
+    ],
+    "组队方式": [
+      "每件作品最多 2 名指导教师",
+      "https://jwc.hblgxy.edu.cn/info/1057/3162.htm"
     ]
   },
   "全国大学生创新创业训练计划年会展示": {
@@ -263,6 +279,10 @@ window.RECORDS={
     "赛事网站": [
       "https://www.curc.cn/",
       "https://www.curc.cn/"
+    ],
+    "组队方式": [
+      "所引分赛最多 6 名学生",
+      "https://cxcy.lzxk.edu.cn/info/1091/1868.htm"
     ]
   },
   "全国大学生市场调查与分析大赛": {
@@ -345,6 +365,10 @@ window.RECORDS={
     "参赛对象": [
       "全日制在校生，含当年应届生",
       "https://www.jwc.ynu.edu.cn/info/1009/4184.htm"
+    ],
+    "组队方式": [
+      "学生成员上限 5 人",
+      "https://jwc.shmtu.edu.cn/_upload/article/files/87/16/e2937f324acd8d806df5ed3ee6d3/3d1950a4-31a4-4950-a390-0194d1a601ac.pdf#page=3"
     ]
   },
   "中国大学生计算机设计大赛": {
@@ -387,6 +411,10 @@ window.RECORDS={
     "参赛对象": [
       "在校本科生可参加",
       "https://www.hnit.edu.cn/jsjxy/info/1003/8016.htm"
+    ],
+    "组队方式": [
+      "第十八届所引赛项为个人赛",
+      "https://cxcy.dlou.edu.cn/2026/1116/c5769a210483/page.htm"
     ]
   },
   "米兰设计周--中国高校设计学科师生优秀作品展": {
@@ -449,6 +477,10 @@ window.RECORDS={
     "赛事网站": [
       "https://www.jxds.tech/",
       "https://www.jxds.tech/"
+    ],
+    "组队方式": [
+      "所引个人项目为单人参赛",
+      "https://xxgk.ysu.edu.cn/info/1008/21475.htm"
     ]
   },
   "全国大学生信息安全竞赛": {
@@ -527,6 +559,10 @@ window.RECORDS={
     "参赛对象": [
       "全日制本科生",
       "https://cxcy.nuc.edu.cn/info/1040/6282.htm"
+    ],
+    "组队方式": [
+      "所引赛项允许 1 至 4 人参赛",
+      "https://jwc.ustb.edu.cn/tztg/515174c27f1c44338184a3ddeb3bed2a.htm"
     ]
   },
   "“中国软件杯”大学生软件设计大赛": {
@@ -545,6 +581,10 @@ window.RECORDS={
     "参赛对象": [
       "本科生、研究生",
       "https://cxcy.ysu.edu.cn/info/1043/4064.htm"
+    ],
+    "组队方式": [
+      "所引通知每队最多 4 名成员，需核对指导教师计入方式",
+      "https://cxcygl.bhu.edu.cn/comp/front/comp/info?id=2123"
     ]
   },
   "中美青年创客大赛": {
@@ -929,6 +969,10 @@ window.RECORDS={
     "参赛对象": [
       "全日制本科各年级",
       "https://jwc.jxnu.edu.cn/Portal/ArticlesView.aspx?id=13787"
+    ],
+    "组队方式": [
+      "所引章程每队 3 名学生",
+      "https://slise.btbu.edu.cn/docs/2026-04/dcd3cd94bdce41a79ddc08d7b8263e4f.pdf#page=4"
     ]
   },
   "全国大学生计算机系统能力大赛": {
@@ -1075,6 +1119,10 @@ window.RECORDS={
     "参赛对象": [
       "全日制本科生及研究生，专业不限",
       "https://www.scuec.edu.cn/art/info/1040/4850.htm"
+    ],
+    "组队方式": [
+      "第十四届所引赛项最多 5 名学生",
+      "https://cxcy.sdut.edu.cn/uploads/ckeditor/202610/01/1790861962_632.pdf#page=6"
     ]
   },
   "全国本科院校税收风险管控案例大赛": {
@@ -1117,6 +1165,10 @@ window.RECORDS={
     "赛事网站": [
       "https://spbk22.seentao.com/",
       "https://cxcy.ysu.edu.cn/info/1027/3848.htm"
+    ],
+    "组队方式": [
+      "所引赛道 4 名选手",
+      "https://ecei.hitsz.edu.cn/info/1127/5187.htm"
     ]
   },
   "全国数字建筑创新应用大赛": {
@@ -1163,6 +1215,10 @@ window.RECORDS={
     "赛事网站": [
       "https://uiaec.ujs.edu.cn/",
       "https://uiaec.ujs.edu.cn/"
+    ],
+    "组队方式": [
+      "第十二届所引通知 2 至 5 名学生",
+      "https://slst.xjtu.edu.cn/info/1099/10402.htm"
     ]
   },
   "“科云杯”全国大学生财会职业能力大赛": {
@@ -1191,6 +1247,10 @@ window.RECORDS={
     "赛事网站": [
       "https://www.vcsc.org.cn/",
       "https://www.vcsc.org.cn/"
+    ],
+    "组队方式": [
+      "所引争夺赛每队不超过 4 人",
+      "https://tzpy.zepc.edu.cn/info/1190/5837.htm"
     ]
   },
   "全国大学生机器人大赛-RoboTac": {
@@ -1347,6 +1407,10 @@ window.RECORDS={
     "赛事网站": [
       "https://cpedc.cup.edu.cn/",
       "https://cpedc.cup.edu.cn/"
+    ],
+    "组队方式": [
+      "第十五届每队最多 1 名指导教师",
+      "https://cpedc.cup.edu.cn/c/tzgg/753.htm"
     ]
   },
   "中国国际飞行器设计挑战赛": {
@@ -1363,6 +1427,10 @@ window.RECORDS={
     "参赛对象": [
       "环境艺术相关专业",
       "https://arch.hit.edu.cn/2026/0408/c11953a389510/page.htm"
+    ],
+    "组队方式": [
+      "2024 年每队最多 3 名学生",
+      "https://cxcyxy.lnpu.edu.cn/info/1846/10174.htm"
     ]
   },
   "东方设计奖·全国高校创新设计大赛": {
@@ -1400,6 +1468,10 @@ window.RECORDS={
     ],
     "参赛对象": [
       "全日制在校本、专科学生",
+      "https://www.sdmu.edu.cn/info/1025/12805.htm"
+    ],
+    "组队方式": [
+      "第十一届每队 3 名选手",
       "https://www.sdmu.edu.cn/info/1025/12805.htm"
     ]
   },
@@ -1501,6 +1573,10 @@ window.RECORDS={
     "赛事网站": [
       "https://www.negotiationchina.com/",
       "https://www.negotiationchina.com/"
+    ],
+    "组队方式": [
+      "2025 年每队 4 名学生",
+      "https://jgxy.xatu.edu.cn/__local/A/50/1A/393E148E17B0BF2691C48402ACE_906C54A4_696CE.pdf#page=2"
     ]
   },
   "全国大学生数学竞赛": {
@@ -1567,6 +1643,10 @@ window.RECORDS={
     "报名记录": [
       "报名截止日期：2026年6月15日",
       "https://jgy.nuc.edu.cn/info/1009/24139.htm"
+    ],
+    "组队方式": [
+      "第二届每队 4 名选手",
+      "https://www.nuit.edu.cn/sgxy/zyjs/jxcg/content_6458.html"
     ]
   },
   "全国高校经济决策虚仿实验大赛": {
@@ -1655,6 +1735,10 @@ window.RECORDS={
     "参赛对象": [
       "本专科及研究生，分赛项",
       "https://ggxy.ahut.edu.cn/info/1083/10874.htm"
+    ],
+    "组队方式": [
+      "所引赛道 4 名本科生",
+      "https://cxcy.nuc.edu.cn/info/1040/2344.htm"
     ]
   },
   "“泰山杯”全国医学影像技术专业大学生（本科）实践技能大赛": {
@@ -1679,6 +1763,10 @@ window.RECORDS={
     "参赛对象": [
       "在校大学生",
       "https://jky.yangtzeu.edu.cn/info/1026/3264.htm"
+    ],
+    "组队方式": [
+      "第十五届所引组别为个人赛",
+      "https://www.whhxit.edu.cn/xxgc/info/1026/142747.htm"
     ]
   },
   "“福恩特杯”全国大学生审计精英挑战赛": {

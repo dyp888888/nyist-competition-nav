@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit, parse_qs
 from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 
-sites = {'www':'学校官网','news':'南工新闻网','xsc':'学生处','jwc':'教务处','tw':'校团委','zjc':'招生就业处','cmxy':'传媒学院','flsxy':'范蠡商学院','soft':'软件学院','kyc':'科研管理处','znzzxy':'智能制造学院'}
+sites = {'www':'学校官网','news':'南工新闻网','xsc':'学生处','jwc':'教务处','xtw':'校团委','zjc':'招生就业处','cmxy':'传媒学院','flsxy':'范蠡商学院','soft':'软件学院','kyc':'科研管理处','znzzxy':'智能制造学院'}
 today = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).date()
 def safe(url):
     u=urlsplit(url)
@@ -65,6 +65,7 @@ def article(url,page,names):
     day=dt.date(*map(int,parts))
     if not 0<=(today-day).days<=45:return
     name=next((n for n in names if n in title),None)
+    if not name and '三色鸽杯' in title and '新零售' in title:name='南阳理工学院新零售营销策划大赛'
     comp=bool(name or re.search('竞赛|大赛|挑战杯|锦标赛|选拔赛|设计赛',title))
     group='comp' if comp else 'notice' if re.search('通知|公示|公告|申报',title) else 'news'
     row=dict(date=day.isoformat(),title=title,source=sites.get(urlsplit(url).hostname.split('.')[0],'校内网站'),url=url,group=group,isComp=comp,summary='')
@@ -108,3 +109,4 @@ def main():
     tmp.write_text('window.DAILY='+json.dumps(daily,ensure_ascii=False,indent=2),encoding='utf-8')
     tmp.replace(path)
 if __name__=='__main__':main()
+

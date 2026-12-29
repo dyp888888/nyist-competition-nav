@@ -8,24 +8,26 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: campus-publish
+  group: campus-${{ github.ref_name }}
   cancel-in-progress: false
 jobs:
-  build:
+  refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     permissions:
       contents: write
+      actions: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
-      - name: Collect public articles and verify dates
-        run: python3 tools/collect.py
-      - name: Validate static release
-        run: node tools/check.cjs
-      - name: Save verified additions
+          fetch-depth: 0
+      - name: Collect school announcements
+        run: python3 -u tools/collect.py
+      - name: Validate and sync publication branch
         run: |
+          node tools/check.cjs
           if ! git diff --quiet -- daily.js; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -33,27 +35,38 @@ jobs:
             git commit -m "更新南工校内消息"
             git push origin HEAD:main
           fi
-          mkdir public
-          cp -R classic news *.js *.css index.html public/
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: public
-  publish:
-    needs: build
+          git push origin HEAD:gh-pages
+      - name: Request release from the Pages branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily.yml --ref gh-pages
+  release:
+    if: github.ref == 'refs/heads/gh-pages' && github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     environment:
       name: github-pages
       url: ${{ steps.publish.outputs.page_url }}
     permissions:
+      contents: read
       pages: write
       id-token: write
     steps:
-      - name: Publish
-        id: publish
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Prepare static site
+        run: |
+          node tools/check.cjs
+          mkdir public
+          cp -R classic news *.js *.css index.html public/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: public
+      - id: publish
         uses: actions/deploy-pages@v4
       - name: Check live homepage and data
         run: |
           curl --fail --retry 4 -LsS https://dyp888888.github.io/nyist-competition-nav/ | grep -q '南工科创导航'
-          curl --fail --retry 4 -LsS https://dyp888888.github.io/nyist-competition-nav/daily.js | grep -q 'window.DAILY='
-
+          curl --fail --retry 4 -LsS https://dyp888888.github.io/nyist-competition-nav/daily.js -o /tmp/online.js
+          grep -q 'window.DAILY=' /tmp/online.js
