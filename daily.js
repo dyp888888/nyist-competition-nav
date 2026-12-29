@@ -352,6 +352,15 @@ window.DAILY={
       "summary": ""
     },
     {
+      "date": "2026-12-18",
+      "title": "关于开展全校学生社团申请成立、合并、注销工作的通知",
+      "source": "校团委",
+      "url": "https://xtw.nyist.edu.cn/info/1006/8268.htm",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
       "date": "2026-12-17",
       "title": "南阳理工学院召开第九次学生代表大会",
       "source": "学校官网",
@@ -456,6 +465,15 @@ window.DAILY={
       "title": "关于开展2026年度科研数据采集工作的通知",
       "source": "科研管理处",
       "url": "https://kyc.nyist.edu.cn/info/1084/13689.htm",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-15",
+      "title": "关于开展2026年南阳理工学院校级学生社团换届工作的通知",
+      "source": "校团委",
+      "url": "https://xtw.nyist.edu.cn/info/1006/8258.htm",
       "group": "notice",
       "isComp": false,
       "summary": ""
@@ -836,6 +854,15 @@ window.DAILY={
       "url": "https://flsxy.nyist.edu.cn/info/1029/45019.htm",
       "group": "comp",
       "isComp": true,
+      "summary": ""
+    },
+    {
+      "date": "2026-11-27",
+      "title": "南阳理工学院关于开展2026年保密宣传教育活动的通知",
+      "source": "校团委",
+      "url": "https://xtw.nyist.edu.cn/info/1006/8118.htm",
+      "group": "notice",
+      "isComp": false,
       "summary": ""
     },
     {
