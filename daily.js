@@ -1,6 +1,24 @@
 window.DAILY={
   "items": [
     {
+      "date": "2026-12-30",
+      "title": "人事处关于2027年职称初定工作的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122559",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "双喜临门！南阳理工学院获国家级一等奖和最佳组织奖",
+      "source": "智能制造学院",
+      "url": "https://znzzxy.nyist.edu.cn/info/2051/43751.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
       "date": "2026-12-29",
       "title": "南阳理工学院获批2026年国家社科基金后期资助项目",
       "source": "学校官网",
@@ -46,6 +64,51 @@ window.DAILY={
       "summary": ""
     },
     {
+      "date": "2026-12-29",
+      "title": "学校召开2026年度第19次学生工作例会",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1041/122549.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-29",
+      "title": "关于查收南理工院文〔2026〕132号文件的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122519",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-29",
+      "title": "南阳理工学院关于2027年元旦放假安排的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122489",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-29",
+      "title": "关于转发学习违反中央八项规定精神典型问题通报的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122479",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-29",
+      "title": "关于开通线上临时活动使用教室审批的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122459",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
       "date": "2026-12-28",
       "title": "学校召开省级教改项目推进会暨教学成果培育会",
       "source": "学校官网",
@@ -79,6 +142,42 @@ window.DAILY={
       "url": "https://znzzxy.nyist.edu.cn/info/2051/43701.htm",
       "group": "comp",
       "isComp": true,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-28",
+      "title": "关于查收南理工院文〔2026〕134号等2份文件的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122369",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-28",
+      "title": "2026-2027学年第一学期第17周重要会议（活动）安排一览表",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122339",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-28",
+      "title": "关于查收南理工发〔2026〕40号文件的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122329",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-28",
+      "title": "人事处关于各单位报送12月份在岗(考勤)情况的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122319",
+      "group": "notice",
+      "isComp": false,
       "summary": ""
     },
     {
@@ -145,6 +244,33 @@ window.DAILY={
       "summary": ""
     },
     {
+      "date": "2026-12-25",
+      "title": "关于加强流感防控工作的温馨提示",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122289",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-25",
+      "title": "“第一议题”学习清单 （2026年第18期）",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122259",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-25",
+      "title": "关于规范全校大型仪器设备使用记录的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122189",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
       "date": "2026-12-24",
       "title": "关于2026-2027学年第一学期学生线上评教的通知",
       "source": "学校官网",
@@ -204,6 +330,24 @@ window.DAILY={
       "source": "范蠡商学院",
       "url": "https://flsxy.nyist.edu.cn/info/1082/45069.htm",
       "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-24",
+      "title": "关于查收南理工发〔2026〕39号等4份文件的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122179",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-24",
+      "title": "关于开展全校实验室危险化学品信息统计与规范管理专项工作的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122169",
+      "group": "notice",
       "isComp": false,
       "summary": ""
     },
@@ -276,6 +420,15 @@ window.DAILY={
       "source": "学校官网",
       "url": "https://www.nyist.edu.cn/info/1041/122099.htm",
       "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-23",
+      "title": "关于组织师生参加第九届全国大学生网络文化节和全国高校网络教育优秀作品推选展示活动的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122009",
+      "group": "notice",
       "isComp": false,
       "summary": ""
     },
