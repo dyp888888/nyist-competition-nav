@@ -1,6 +1,24 @@
 window.DAILY={
   "items": [
     {
+      "date": "2026-12-31",
+      "title": "南阳理工学院2027年3月全国计算机等级考试报考简章",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1046/122609.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "校领导为范蠡商学院、数字媒体与艺术设计学院师生党员讲授专题党课",
+      "source": "范蠡商学院",
+      "url": "https://flsxy.nyist.edu.cn/info/1082/45219.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
       "date": "2026-12-30",
       "title": "人事处关于2027年职称初定工作的通知",
       "source": "学校官网",
@@ -14,6 +32,51 @@ window.DAILY={
       "title": "双喜临门！南阳理工学院获国家级一等奖和最佳组织奖",
       "source": "智能制造学院",
       "url": "https://znzzxy.nyist.edu.cn/info/2051/43751.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "喜报！南阳理工学院获批2项河南省重点研发专项",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1041/122589.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "关于对南阳理工学院2025-2026学年教育教学成果奖励核定结果的公示",
+      "source": "教务处",
+      "url": "https://jwc.nyist.edu.cn/info/1032/15796.htm",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "以赛砺师强本领 深耕课堂促创新 ——招生就业处、心理健康教育中心联合开展2027年度教师课堂教学创新大赛",
+      "source": "招生就业处",
+      "url": "https://zjc.nyist.edu.cn/info/1291/12188.htm",
+      "group": "comp",
+      "isComp": true,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "南阳理工学院传媒学院2026级新生走进南阳网开展专业认知实习",
+      "source": "传媒学院",
+      "url": "https://cmxy.nyist.edu.cn/info/1196/16216.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "从课堂到智能装备检测现场 ——智能感知工程教研室开展实习经验分享活动",
+      "source": "智能制造学院",
+      "url": "https://znzzxy.nyist.edu.cn/info/1701/43761.htm",
       "group": "news",
       "isComp": false,
       "summary": ""
@@ -1100,5 +1163,5 @@ window.DAILY={
       "summary": ""
     }
   ],
-  "updated": "2026-12-30"
+  "updated": "2026-12-31"
 }
