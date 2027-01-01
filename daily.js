@@ -19,6 +19,78 @@ window.DAILY={
       "summary": ""
     },
     {
+      "date": "2026-12-31",
+      "title": "南阳理工学院第十届辅导员素质能力大赛成功举办",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1041/122789.htm",
+      "group": "comp",
+      "isComp": true,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "南阳理工学院教育发展基金会获评社会组织等级评估“5A”级",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1041/122779.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "关于申报开设2026-2027学年第二学期通识教育选修课的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1046/122749.htm",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "关于推荐河南省教材委员会专家成员及专家委员会专家人选的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1046/122669.htm",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "关于查收南理工院文〔2026〕137号文件的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122739",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "关于查收南理工院文〔2026〕136号等3份文件的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122659",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "关于做好2027年元旦、春节和寒假期间正风肃纪工作的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122599",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-31",
+      "title": "范蠡商学院召开ACBSP国际商科认证整改工作推进会",
+      "source": "范蠡商学院",
+      "url": "https://flsxy.nyist.edu.cn/info/1082/45239.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
       "date": "2026-12-30",
       "title": "人事处关于2027年职称初定工作的通知",
       "source": "学校官网",
@@ -78,6 +150,33 @@ window.DAILY={
       "source": "智能制造学院",
       "url": "https://znzzxy.nyist.edu.cn/info/1701/43761.htm",
       "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "南阳理工学院学子获无人机飞行应用技术赛项国家级一等奖",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1041/122729.htm",
+      "group": "news",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "关于大型仪器设备入驻校级共享平台开放共享的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122579",
+      "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-30",
+      "title": "关于开展2025年度教学科研仪器设备购置项目效益评估工作的通知",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122569",
+      "group": "notice",
       "isComp": false,
       "summary": ""
     },
@@ -168,6 +267,25 @@ window.DAILY={
       "source": "学校官网",
       "url": "https://www.nyist.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1042&wbnewsid=122459",
       "group": "notice",
+      "isComp": false,
+      "summary": ""
+    },
+    {
+      "date": "2026-12-29",
+      "title": "南阳理工学院学子在iCAN大学生创新创业大赛AI应用创新挑战赛全国总决赛斩获多项荣誉",
+      "source": "学校官网",
+      "url": "https://www.nyist.edu.cn/info/1041/122679.htm",
+      "group": "comp",
+      "isComp": true,
+      "summary": "",
+      "name": "iCAN大学生创新创业大赛"
+    },
+    {
+      "date": "2026-12-29",
+      "title": "我校召开2026年度第11次教学工作例会",
+      "source": "教务处",
+      "url": "https://jwc.nyist.edu.cn/info/1028/15826.htm",
+      "group": "news",
       "isComp": false,
       "summary": ""
     },
@@ -1163,5 +1281,5 @@ window.DAILY={
       "summary": ""
     }
   ],
-  "updated": "2026-12-31"
+  "updated": "2027-01-01"
 }
